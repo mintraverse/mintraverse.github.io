@@ -18,6 +18,8 @@ export interface Section {
   kicker: string;
   /** what lives here, a sentence or two */
   description: string;
+  /** optional signature phrase, lowercase, shown in the poetic face */
+  signature?: string;
   glyph: GlyphName;
   status: SectionStatus;
 }
@@ -39,6 +41,7 @@ export const destinations: Section[] = [
     title: 'Sky Archive',
     kicker: 'photographs of the sky',
     description: 'Clouds, dusk, moonrise. Skies collected from wherever I happened to look up.',
+    signature: 'turning pale into pastel, one sky at a time.',
     glyph: 'sky',
     status: 'coming-soon',
   },
@@ -84,6 +87,7 @@ export const destinations: Section[] = [
     title: 'Quiet Corner',
     kicker: 'a place to breathe',
     description: 'A soft, comforting little space for when the world is a bit too loud.',
+    signature: 'even in an expanding universe, it’s okay to stay still for a while.',
     glyph: 'moon',
     status: 'coming-soon',
   },

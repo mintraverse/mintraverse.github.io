@@ -1,0 +1,82 @@
+---
+/**
+ * A hidden star. Looks like any other star, a touch brighter.
+ * Click, tap or press Enter to reveal a little wonder (see LittleWonders.astro).
+ * Place it inside a positioned parent and give it a position, e.g.
+ *   <WonderStar style="top: 22%; left: 12%;" />
+ */
+interface Props {
+  style: string;
+  /** seconds to offset the twinkle so stars don't pulse in sync */
+  delay?: number;
+}
+
+const { style, delay = 0 } = Astro.props;
+---
+
+<button
+  type="button"
+  class="wonder-star"
+  data-wonder-star
+  aria-label="a little star"
+  style={`${style} --twinkle-delay:${delay}s;`}
+>
+  <span class="wonder-star__light" aria-hidden="true"></span>
+</button>
+
+<style>
+  .wonder-star {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px; /* centre the hit area on the point */
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wonder-star__light {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--color-stardust);
+    box-shadow:
+      0 0 4px 1px color-mix(in oklab, var(--color-stardust) 55%, transparent),
+      0 0 12px 2px color-mix(in oklab, var(--color-stardust) 14%, transparent);
+    animation: wonder-twinkle 5.5s var(--ease-drift) var(--twinkle-delay, 0s) infinite;
+    transition:
+      background-color var(--dur-base) var(--ease-cosmic),
+      box-shadow var(--dur-base) var(--ease-cosmic),
+      transform var(--dur-base) var(--ease-cosmic);
+  }
+
+  .wonder-star:hover .wonder-star__light,
+  .wonder-star:focus-visible .wonder-star__light,
+  .wonder-star.is-lit .wonder-star__light {
+    background: var(--accent);
+    box-shadow:
+      0 0 6px 2px var(--accent-glow),
+      0 0 18px 4px color-mix(in oklab, var(--accent) 18%, transparent);
+    transform: scale(1.5);
+  }
+
+  .wonder-star:focus-visible {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+
+  @keyframes wonder-twinkle {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+</style>

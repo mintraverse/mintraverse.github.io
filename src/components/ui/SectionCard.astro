@@ -24,6 +24,7 @@ const isSoon = section.status === 'coming-soon';
     <p class="card__kicker">{section.kicker}</p>
     <h3 class="card__title">{section.title}</h3>
     <p class="card__desc">{section.description}</p>
+    {section.signature && <p class="card__signature poetic">{section.signature}</p>}
   </div>
 
   <div class="card__foot">
@@ -144,6 +145,15 @@ const isSoon = section.status === 'coming-soon';
     color: var(--text-muted);
     line-height: 1.6;
     max-width: 34ch;
+  }
+
+  .card__signature {
+    margin-top: var(--space-2);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    color: var(--warm);
+    opacity: 0.88;
+    max-width: 30ch;
   }
 
   .card__foot {

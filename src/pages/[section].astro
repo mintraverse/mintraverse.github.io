@@ -28,7 +28,8 @@ const { section } = Astro.props;
     <p class="label">// {section.index} · {section.kicker}</p>
     <h1 id="soon-title">{section.title}</h1>
     <p class="soon__desc">{section.description}</p>
-    <p class="soon__note poetic">still coming into orbit.</p>
+    {section.signature && <p class="soon__signature poetic">{section.signature}</p>}
+    <p class="soon__note label">still coming into orbit.</p>
     <Button href={`${import.meta.env.BASE_URL}#destinations`} variant="ghost">
       <Fragment slot="icon">←</Fragment>
       back to origin
@@ -66,9 +67,15 @@ const { section } = Astro.props;
     color: var(--text-muted);
   }
 
-  .soon__note {
-    margin-block: var(--space-4) var(--space-6);
+  .soon__signature {
+    margin-top: var(--space-4);
+    max-width: 32ch;
     font-size: var(--text-xl);
+    line-height: var(--leading-snug);
     color: var(--warm);
+  }
+
+  .soon__note {
+    margin-block: var(--space-5) var(--space-6);
   }
 </style>

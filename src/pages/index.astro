@@ -7,6 +7,7 @@ import Wordmark from '../components/brand/Wordmark.astro';
 import Button from '../components/ui/Button.astro';
 import Reveal from '../components/ui/Reveal.astro';
 import SectionCard from '../components/ui/SectionCard.astro';
+import WonderStar from '../components/cosmos/WonderStar.astro';
 import { destinations } from '../data/sections';
 
 const count = String(destinations.length).padStart(2, '0');
@@ -21,7 +22,6 @@ const count = String(destinations.length).padStart(2, '0');
       <Wordmark size="hero" as="h1" />
 
       <p class="hero__tagline">somewhere between logic and wonder.</p>
-      <p class="hero__philosophy poetic">Turning pale into pastel, one sky at a time.</p>
 
       <div class="hero__cta">
         <Button href="#destinations">
@@ -31,12 +31,16 @@ const count = String(destinations.length).padStart(2, '0');
       </div>
     </div>
 
+    <WonderStar style="top: 23%; left: 14%;" />
+    <WonderStar style="top: 71%; left: 84%;" delay={2.3} />
+
     <div class="hero__horizon" aria-hidden="true"></div>
     <p class="hero__scroll label" aria-hidden="true">scroll</p>
   </section>
 
   <!-- ───────── destinations ───────── -->
   <section id="destinations" class="destinations" aria-labelledby="destinations-title">
+    <WonderStar style="top: 4.5rem; left: 88%;" delay={1.1} />
     <div class="container">
       <Reveal as="header" class="destinations__head">
         <p class="label">// {count} destinations</p>
@@ -126,17 +130,9 @@ const count = String(destinations.length).padStart(2, '0');
     animation: rise-in var(--dur-reveal) 950ms var(--ease-cosmic) both;
   }
 
-  .hero__philosophy {
-    margin-top: var(--space-3);
-    font-size: var(--text-lg);
-    color: var(--warm);
-    opacity: 0.9;
-    animation: rise-in var(--dur-reveal) 1150ms var(--ease-cosmic) both;
-  }
-
   .hero__cta {
     margin-top: var(--space-7);
-    animation: rise-in var(--dur-reveal) 1400ms var(--ease-cosmic) both;
+    animation: rise-in var(--dur-reveal) 1200ms var(--ease-cosmic) both;
   }
 
   /* planet-edge glow at the bottom of the hero */

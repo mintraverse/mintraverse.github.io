@@ -15,6 +15,7 @@ import '../styles/base.css';
 import '../styles/motion.css';
 
 import Starfield from '../components/cosmos/Starfield.astro';
+import LittleWonders from '../components/cosmos/LittleWonders.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 
@@ -32,7 +33,7 @@ const {
 
 const fullTitle = title ? `${title} · mintraverse_` : 'mintraverse_ · somewhere between logic and wonder.';
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const favicon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
+const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path}`;
 ---
 
 <!doctype html>
@@ -45,7 +46,9 @@ const favicon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <link rel="icon" type="image/png" sizes="32x32" href={asset('favicon-32.png')} />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
@@ -65,6 +68,7 @@ const favicon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
       </main>
       <Footer />
     </div>
+    <LittleWonders />
 
     <script>
       // gentle scroll-triggered reveals

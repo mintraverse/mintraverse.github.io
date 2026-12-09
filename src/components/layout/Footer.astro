@@ -1,23 +1,33 @@
 ---
-const email = 'mintraverse@proton.me';
+import { site } from '../../data/site';
+import WonderStar from '../cosmos/WonderStar.astro';
+
+const { email, instagram, version, releaseName } = site;
 // build-time year as a fallback; the script below swaps in the visitor's real year
 const buildYear = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
+  <WonderStar style="top: 34%; left: 18%;" delay={3.4} />
   <div class="container site-footer__inner" data-reveal>
     <div class="site-footer__line" aria-hidden="true"></div>
 
     <p class="site-footer__poem poetic">a little universe of my own.</p>
+    <p class="site-footer__made">made with curiosity &amp; care.</p>
 
     <div class="site-footer__signal">
       <p class="site-footer__invite">send a signal across the universe.</p>
       <a class="site-footer__email" href={`mailto:${email}`}>{email}</a>
     </div>
 
+    <a class="site-footer__social" href={instagram} target="_blank" rel="noopener noreferrer">
+      instagram <span aria-hidden="true">↗</span><span class="visually-hidden">(opens in a new tab)</span>
+    </a>
+
     <p class="site-footer__copy">
       © <span data-year>{buildYear}</span> mintraverse<span class="cursor" aria-hidden="true">_</span>
     </p>
+    <p class="site-footer__version">v{version} · {releaseName}</p>
   </div>
 </footer>
 
@@ -49,6 +59,14 @@ const buildYear = new Date().getFullYear();
     font-size: var(--text-2xl);
     color: var(--text);
     line-height: var(--leading-snug);
+  }
+
+  .site-footer__made {
+    margin-top: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
   }
 
   .site-footer__signal {
@@ -97,6 +115,30 @@ const buildYear = new Date().getFullYear();
   .site-footer__email:hover::after,
   .site-footer__email:focus-visible::after {
     opacity: 0.9;
+  }
+
+  .site-footer__social {
+    margin-top: var(--space-5);
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    color: var(--text-muted);
+    transition: color var(--dur-base) var(--ease-cosmic);
+  }
+
+  .site-footer__social:hover,
+  .site-footer__social:focus-visible {
+    color: var(--accent);
+  }
+
+  .site-footer__version {
+    margin-top: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+    opacity: 0.8;
   }
 
   .site-footer__copy {

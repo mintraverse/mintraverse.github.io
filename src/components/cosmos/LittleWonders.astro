@@ -1,0 +1,107 @@
+---
+/**
+ * The floating message shown when a WonderStar is found.
+ * One per page (BaseLayout). Messages live in src/data/wonders.ts.
+ */
+import { wonders } from '../../data/wonders';
+---
+
+<p class="wonder-msg poetic" role="status" aria-live="polite" data-wonder-msg data-wonders={JSON.stringify(wonders)}>
+</p>
+
+<script>
+  const msg = document.querySelector<HTMLElement>('[data-wonder-msg]');
+  const stars = document.querySelectorAll<HTMLButtonElement>('[data-wonder-star]');
+
+  if (msg && stars.length) {
+    const pool: string[] = JSON.parse(msg.dataset.wonders ?? '[]');
+    const SHOW_MS = 4200;
+    const GAP = 14;
+    let last = -1;
+    let hideTimer = 0;
+    let litStar: HTMLButtonElement | null = null;
+
+    const pick = () => {
+      if (pool.length < 2) return pool[0] ?? '';
+      let i = last;
+      while (i === last) i = Math.floor(Math.random() * pool.length);
+      last = i;
+      return pool[i];
+    };
+
+    const hide = () => {
+      msg.classList.remove('is-visible');
+      litStar?.classList.remove('is-lit');
+      litStar = null;
+    };
+
+    const place = (star: HTMLElement) => {
+      const r = star.getBoundingClientRect();
+      const m = msg.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const margin = 12;
+      const left = Math.min(Math.max(cx - m.width / 2, margin), window.innerWidth - m.width - margin);
+      // above the star, or below it when there isn't room
+      const above = r.top - m.height - GAP;
+      const top = above > margin ? above : r.bottom + GAP;
+      msg.style.left = `${left}px`;
+      msg.style.top = `${top}px`;
+    };
+
+    const reveal = (star: HTMLButtonElement) => {
+      window.clearTimeout(hideTimer);
+      litStar?.classList.remove('is-lit');
+      litStar = star;
+      star.classList.add('is-lit');
+
+      msg.classList.remove('is-visible');
+      msg.textContent = pick();
+      place(star);
+      // force a reflow so the fade restarts even when a message is already showing
+      void msg.offsetWidth;
+      msg.classList.add('is-visible');
+      hideTimer = window.setTimeout(hide, SHOW_MS);
+    };
+
+    stars.forEach((star) => star.addEventListener('click', () => reveal(star)));
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && hide());
+    window.addEventListener('scroll', () => msg.classList.contains('is-visible') && hide(), { passive: true });
+  }
+</script>
+
+<style>
+  .wonder-msg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    max-width: min(22rem, calc(100vw - 24px));
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
+    border-radius: var(--radius-md);
+    background: color-mix(in oklab, var(--color-midnight-blue) 82%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 40px -16px var(--accent-glow);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    text-align: center;
+    color: var(--text);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 700ms var(--ease-cosmic),
+      transform 700ms var(--ease-cosmic);
+  }
+
+  .wonder-msg:empty {
+    visibility: hidden;
+  }
+
+  .wonder-msg.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+</style>
