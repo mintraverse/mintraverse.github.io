@@ -2,7 +2,7 @@
 import { site } from '../../data/site';
 import WonderStar from '../cosmos/WonderStar.astro';
 
-const { email, instagram, version, releaseName } = site;
+const { email, instagram } = site;
 // build-time year as a fallback; the script below swaps in the visitor's real year
 const buildYear = new Date().getFullYear();
 ---
@@ -27,7 +27,6 @@ const buildYear = new Date().getFullYear();
     <p class="site-footer__copy">
       © <span data-year>{buildYear}</span> mintraverse<span class="cursor" aria-hidden="true">_</span>
     </p>
-    <p class="site-footer__version">v{version} · {releaseName}</p>
   </div>
 </footer>
 
@@ -132,13 +131,6 @@ const buildYear = new Date().getFullYear();
     color: var(--accent);
   }
 
-  .site-footer__version {
-    margin-top: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: var(--tracking-mono);
-    color: var(--text-muted);
-  }
 
   .site-footer__copy {
     margin-top: var(--space-8);
