@@ -11,7 +11,6 @@ import WonderStar from '../components/cosmos/WonderStar.astro';
 import { destinations } from '../data/sections';
 import { site } from '../data/site';
 
-const count = String(destinations.length).padStart(2, '0');
 ---
 
 <BaseLayout showHeaderLogo={false}>
@@ -45,7 +44,7 @@ const count = String(destinations.length).padStart(2, '0');
     <WonderStar style="top: 4.5rem; left: 88%;" delay={1.1} />
     <div class="container">
       <Reveal as="header" class="destinations__head">
-        <p class="label">// {count} destinations</p>
+        <p class="label">// 02 · destinations</p>
         <h2 id="destinations-title">Places to wander.</h2>
         <p class="destinations__intro">
           Each corner holds something I love: the sky, the stars, music, code, and the quiet in between.

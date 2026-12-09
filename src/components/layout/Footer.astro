@@ -12,6 +12,7 @@ const buildYear = new Date().getFullYear();
   <div class="container site-footer__inner" data-reveal>
     <div class="site-footer__line" aria-hidden="true"></div>
 
+    <p class="label site-footer__label">// 03 · transmission</p>
     <p class="site-footer__poem poetic">a little universe of my own.</p>
     <p class="site-footer__made">made with curiosity &amp; care.</p>
 
@@ -52,6 +53,10 @@ const buildYear = new Date().getFullYear();
     height: var(--space-8);
     margin-bottom: var(--space-6);
     background: linear-gradient(to bottom, transparent, var(--accent-glow));
+  }
+
+  .site-footer__label {
+    margin-bottom: var(--space-4);
   }
 
   .site-footer__poem {
