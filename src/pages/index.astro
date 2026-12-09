@@ -1,0 +1,232 @@
+---
+/**
+ * 01 · Origin — the landing page.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Wordmark from '../components/brand/Wordmark.astro';
+import Button from '../components/ui/Button.astro';
+import Reveal from '../components/ui/Reveal.astro';
+import SectionCard from '../components/ui/SectionCard.astro';
+import { destinations } from '../data/sections';
+
+const count = String(destinations.length).padStart(2, '0');
+---
+
+<BaseLayout showHeaderLogo={false}>
+  <!-- ───────── hero ───────── -->
+  <section class="hero" aria-label="origin">
+    <div class="hero__inner container" data-parallax>
+      <p class="label hero__eyebrow">// 01 · origin</p>
+
+      <Wordmark size="hero" as="h1" />
+
+      <p class="hero__tagline">somewhere between logic and wonder.</p>
+      <p class="hero__philosophy poetic">Turning pale into pastel, one sky at a time.</p>
+
+      <div class="hero__cta">
+        <Button href="#destinations">
+          explore my universe
+          <Fragment slot="icon">↓</Fragment>
+        </Button>
+      </div>
+    </div>
+
+    <div class="hero__horizon" aria-hidden="true"></div>
+    <p class="hero__scroll label" aria-hidden="true">scroll</p>
+  </section>
+
+  <!-- ───────── destinations ───────── -->
+  <section id="destinations" class="destinations" aria-labelledby="destinations-title">
+    <div class="container">
+      <Reveal as="header" class="destinations__head">
+        <p class="label">// {count} destinations</p>
+        <h2 id="destinations-title">Places to wander.</h2>
+        <p class="destinations__intro">
+          Each corner holds something I love: the sky, the stars, music, code, and the quiet in between.
+          Most of them are still forming. <span class="poetic warm">Come back and watch them grow.</span>
+        </p>
+      </Reveal>
+
+      <ul class="grid" role="list">
+        {
+          destinations.map((section, i) => (
+            <Reveal as="li" delay={(i % 3) * 110}>
+              <SectionCard section={section} />
+            </Reveal>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // subtle hero parallax: content drifts up and fades a touch as you scroll away
+  const el = document.querySelector<HTMLElement>('[data-parallax]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (el) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      if (reduced.matches) {
+        el.style.transform = '';
+        el.style.opacity = '';
+        return;
+      }
+      const y = Math.min(window.scrollY, window.innerHeight);
+      const p = y / window.innerHeight;
+      el.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
+      el.style.opacity = String(1 - p * 0.9);
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+  }
+</script>
+
+<style>
+  /* ───────── hero ───────── */
+  .hero {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-block: var(--space-9) var(--space-9);
+    overflow: hidden;
+  }
+
+  .hero__inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    will-change: transform, opacity;
+  }
+
+  .hero__eyebrow {
+    margin-bottom: var(--space-6);
+    animation: fade-in 1.2s 100ms var(--ease-cosmic) both;
+  }
+
+  .hero__tagline {
+    margin-top: var(--space-6);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    animation: rise-in var(--dur-reveal) 950ms var(--ease-cosmic) both;
+  }
+
+  .hero__philosophy {
+    margin-top: var(--space-3);
+    font-size: var(--text-lg);
+    color: var(--warm);
+    opacity: 0.9;
+    animation: rise-in var(--dur-reveal) 1150ms var(--ease-cosmic) both;
+  }
+
+  .hero__cta {
+    margin-top: var(--space-7);
+    animation: rise-in var(--dur-reveal) 1400ms var(--ease-cosmic) both;
+  }
+
+  /* planet-edge glow at the bottom of the hero */
+  .hero__horizon {
+    position: absolute;
+    left: 50%;
+    bottom: -160vw;
+    width: 200vw;
+    height: 170vw;
+    max-width: 3200px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--bg);
+    box-shadow:
+      0 -1px 0 0 color-mix(in oklab, var(--accent) 45%, transparent),
+      0 -14px 60px -10px color-mix(in oklab, var(--accent) 22%, transparent),
+      0 -40px 140px -20px color-mix(in oklab, var(--color-cosmic-lavender) 16%, transparent),
+      0 -80px 220px -40px color-mix(in oklab, var(--warm) 7%, transparent);
+    pointer-events: none;
+    animation: fade-in 2.6s 600ms var(--ease-cosmic) both;
+  }
+
+  .hero__scroll {
+    position: absolute;
+    bottom: var(--space-5);
+    left: 50%;
+    translate: -50% 0;
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    animation: fade-in 1.4s 2s var(--ease-cosmic) both;
+  }
+
+  .hero__scroll::after {
+    content: '';
+    width: 1px;
+    height: var(--space-6);
+    background: linear-gradient(to bottom, var(--text-muted), transparent);
+  }
+
+  /* ───────── destinations ───────── */
+  .destinations {
+    position: relative;
+    padding-block: var(--space-9) var(--space-6);
+    scroll-margin-top: var(--space-4);
+  }
+
+  .destinations :global(.destinations__head) {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 40rem;
+    margin-bottom: var(--space-8);
+  }
+
+  .destinations :global(.destinations__head h2) {
+    font-size: var(--text-2xl);
+  }
+
+  .destinations__intro {
+    color: var(--text-muted);
+  }
+
+  .warm {
+    color: var(--warm);
+    font-size: 1.12em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(var(--space-4), 2vw, var(--space-5));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__horizon {
+      bottom: -158vw;
+    }
+  }
+</style>

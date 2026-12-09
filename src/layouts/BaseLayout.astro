@@ -1,0 +1,105 @@
+---
+/**
+ * Every page sits on this: fonts, tokens, the sky, header and footer.
+ */
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/inter';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/ibm-plex-sans-thai/400.css';
+import '@fontsource/ibm-plex-sans-thai/500.css';
+
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/motion.css';
+
+import Starfield from '../components/cosmos/Starfield.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  showHeaderLogo?: boolean;
+}
+
+const {
+  title,
+  description = 'mintraverse_ — a little universe of my own. Sky photography, astronomy, music, code, and small wonders. Somewhere between logic and wonder.',
+  showHeaderLogo = true,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · mintraverse_` : 'mintraverse_ · somewhere between logic and wonder.';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const favicon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#090D1A" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+
+    <!-- mark JS as available so reveal styles only apply when they can be undone -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">skip to content</a>
+    <Starfield />
+    <div class="page">
+      <Header showLogo={showHeaderLogo} />
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+
+    <script>
+      // gentle scroll-triggered reveals
+      const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        targets.forEach((el) => io.observe(el));
+      } else {
+        targets.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+
+    <style>
+      .page {
+        position: relative;
+        z-index: var(--z-content);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+
+      main {
+        flex: 1;
+      }
+    </style>
+  </body>
+</html>

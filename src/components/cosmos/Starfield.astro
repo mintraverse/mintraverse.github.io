@@ -1,0 +1,57 @@
+---
+/**
+ * Fixed full-viewport sky behind every page.
+ * The atmosphere (gradients) is pure CSS; the stars are a canvas.
+ */
+---
+
+<div class="sky" aria-hidden="true">
+  <div class="atmosphere"></div>
+  <canvas class="stars" data-starfield></canvas>
+</div>
+
+<script>
+  import { mountStarfield } from './starfield';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-starfield]');
+  if (canvas) mountStarfield(canvas);
+</script>
+
+<style>
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sky);
+    pointer-events: none;
+    background: var(--bg);
+  }
+
+  .atmosphere {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        ellipse 70% 50% at 50% 0%,
+        color-mix(in oklab, var(--color-midnight-blue) 90%, transparent) 0%,
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 45% 35% at 85% 20%,
+        color-mix(in oklab, var(--color-cosmic-lavender) 7%, transparent) 0%,
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 40% 30% at 10% 70%,
+        color-mix(in oklab, var(--color-aqua-splash) 4%, transparent) 0%,
+        transparent 70%
+      );
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: fade-in 2.4s var(--ease-cosmic) both;
+  }
+</style>

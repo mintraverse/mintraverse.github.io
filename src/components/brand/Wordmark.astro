@@ -1,0 +1,81 @@
+---
+/**
+ * mintraverse_ wordmark: lowercase mono with a blinking underscore cursor.
+ *
+ * size="hero"   large, letters rise in one by one (use once per page, as the h1)
+ * size="small"  header logo, static letters, cursor still blinks
+ */
+interface Props {
+  size?: 'hero' | 'small';
+  as?: 'h1' | 'span' | 'div';
+}
+
+const { size = 'small', as: Tag = 'span' } = Astro.props;
+const letters = 'mintraverse'.split('');
+---
+
+<Tag class:list={['wordmark', `wordmark--${size}`]}>
+  <span class="visually-hidden">mintraverse_</span>
+  <span class="letters" aria-hidden="true">
+    {
+      size === 'hero'
+        ? letters.map((l, i) => (
+            <span class="letter" style={`--i:${i}`}>
+              {l}
+            </span>
+          ))
+        : 'mintraverse'
+    }
+  </span><span class="cursor" aria-hidden="true">_</span>
+</Tag>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .wordmark--small {
+    font-size: var(--text-base);
+  }
+
+  .wordmark--hero {
+    font-size: var(--text-display);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+  }
+
+  .letter {
+    display: inline-block;
+    animation: rise-in var(--dur-slow) var(--ease-cosmic) both;
+    animation-delay: calc(200ms + var(--i) * 55ms);
+  }
+
+  .cursor {
+    color: var(--accent);
+    margin-left: 0.04em;
+    animation: blink 1.15s steps(1, end) infinite;
+    text-shadow: 0 0 18px var(--accent-glow);
+  }
+
+  .wordmark--hero .cursor {
+    animation:
+      fade-in 400ms 900ms both,
+      blink 1.15s 1.3s steps(1, end) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor,
+    .wordmark--hero .cursor {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>

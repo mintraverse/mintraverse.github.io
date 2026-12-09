@@ -1,0 +1,18 @@
+---
+/**
+ * Fades its content up into view the first time it scrolls in.
+ * Works without JS (content is simply visible). Motion lives in motion.css,
+ * the observer lives in BaseLayout.
+ */
+interface Props {
+  as?: 'div' | 'section' | 'li' | 'article' | 'header' | 'footer';
+  delay?: number; // ms
+  class?: string;
+}
+
+const { as: Tag = 'div', delay = 0, class: className } = Astro.props;
+---
+
+<Tag data-reveal class={className} style={delay ? `--reveal-delay:${delay}ms` : undefined}>
+  <slot />
+</Tag>

@@ -1,0 +1,90 @@
+/* ==========================================================
+   mintraverse_ — design tokens
+   1. primitives   raw values, never used directly in components
+   2. semantic     what components actually use
+   ========================================================== */
+
+:root {
+  /* ---------- 1. primitive colors ---------- */
+  --color-deep-space: #090d1a;
+  --color-midnight-blue: #141d35;
+  --color-cosmic-lavender: #b4a7d6;
+  --color-aqua-splash: #85e0d4;
+  --color-stardust: #e8edf5;
+  --color-distant-stars: #8792ab;
+  --color-pale-peach: #f2c6b6; /* use sparingly: poetic accents, horizon glow */
+
+  /* ---------- 2. semantic colors ---------- */
+  --bg: var(--color-deep-space);
+  --surface: color-mix(in oklab, var(--color-midnight-blue) 55%, transparent);
+  --surface-hover: color-mix(in oklab, var(--color-midnight-blue) 80%, transparent);
+  --border: color-mix(in oklab, var(--color-distant-stars) 18%, transparent);
+  --border-strong: color-mix(in oklab, var(--color-distant-stars) 35%, transparent);
+
+  --text: var(--color-stardust);
+  --text-muted: var(--color-distant-stars);
+
+  --accent: var(--color-aqua-splash); /* signature */
+  --accent-glow: color-mix(in oklab, var(--color-aqua-splash) 35%, transparent);
+  --accent-faint: color-mix(in oklab, var(--color-aqua-splash) 10%, transparent);
+  --accent-soft: var(--color-cosmic-lavender);
+  --warm: var(--color-pale-peach);
+
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  /* ---------- typography ---------- */
+  --font-thai: "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-heading: "Space Grotesk Variable", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-body: "Inter Variable", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-poetic: "Cormorant Garamond", "IBM Plex Sans Thai", Georgia, serif;
+
+  /* fluid type scale: min @ 360px → max @ 1440px */
+  --text-xs: clamp(0.72rem, 0.7rem + 0.1vw, 0.78rem);
+  --text-sm: clamp(0.85rem, 0.82rem + 0.15vw, 0.93rem);
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-lg: clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
+  --text-xl: clamp(1.4rem, 1.25rem + 0.7vw, 1.9rem);
+  --text-2xl: clamp(1.8rem, 1.5rem + 1.4vw, 2.75rem);
+  --text-display: clamp(2.6rem, 1.6rem + 5vw, 6rem);
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-body: 1.65;
+  --tracking-mono: 0.04em;
+  --tracking-label: 0.18em;
+
+  /* ---------- space (4px base) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 9rem;
+
+  --page-gutter: clamp(1.25rem, 4vw, 3rem);
+  --page-max: 72rem;
+
+  /* ---------- radius ---------- */
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* ---------- motion ---------- */
+  --ease-cosmic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-drift: cubic-bezier(0.45, 0, 0.55, 1);
+  --dur-fast: 180ms;
+  --dur-base: 420ms;
+  --dur-slow: 900ms;
+  --dur-reveal: 1100ms;
+
+  /* ---------- layers ---------- */
+  --z-sky: 0;
+  --z-content: 1;
+  --z-header: 10;
+}

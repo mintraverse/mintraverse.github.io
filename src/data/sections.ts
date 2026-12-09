@@ -1,0 +1,92 @@
+/**
+ * The map of the universe.
+ * Add, rename or reorder a section here and every card,
+ * placeholder page and nav entry follows.
+ */
+
+export type SectionStatus = 'live' | 'coming-soon';
+
+export type GlyphName = 'origin' | 'sky' | 'wonder' | 'wave' | 'orbit' | 'code' | 'moon';
+
+export interface Section {
+  /** URL slug, e.g. /sky-archive */
+  slug: string;
+  /** two-digit index shown in the UI */
+  index: string;
+  title: string;
+  /** one short line under the title */
+  kicker: string;
+  /** what lives here, a sentence or two */
+  description: string;
+  glyph: GlyphName;
+  status: SectionStatus;
+}
+
+export const origin: Section = {
+  slug: '',
+  index: '01',
+  title: 'Origin',
+  kicker: 'where it all begins',
+  description: 'The front door of this little universe.',
+  glyph: 'origin',
+  status: 'live',
+};
+
+export const destinations: Section[] = [
+  {
+    slug: 'sky-archive',
+    index: '02',
+    title: 'Sky Archive',
+    kicker: 'photographs of the sky',
+    description: 'Clouds, dusk, moonrise. Skies collected from wherever I happened to look up.',
+    glyph: 'sky',
+    status: 'coming-soon',
+  },
+  {
+    slug: 'little-wonders',
+    index: '03',
+    title: 'Little Wonders',
+    kicker: 'thoughts & discoveries',
+    description: 'Small notes on things that made me pause, wonder, or smile.',
+    glyph: 'wonder',
+    status: 'coming-soon',
+  },
+  {
+    slug: 'soundwaves',
+    index: '04',
+    title: 'Soundwaves',
+    kicker: 'music & piano',
+    description: 'Songs I keep coming back to, and the ones I am learning to play.',
+    glyph: 'wave',
+    status: 'coming-soon',
+  },
+  {
+    slug: 'the-observatory',
+    index: '05',
+    title: 'The Observatory',
+    kicker: 'astronomy & science',
+    description: 'Notes from looking further: stars, orbits, and the science of how it all works.',
+    glyph: 'orbit',
+    status: 'coming-soon',
+  },
+  {
+    slug: 'the-lab',
+    index: '06',
+    title: 'The Lab',
+    kicker: 'code & experiments',
+    description: 'Personal projects, half-built ideas, and things I made to see if I could.',
+    glyph: 'code',
+    status: 'coming-soon',
+  },
+  {
+    slug: 'quiet-corner',
+    index: '07',
+    title: 'Quiet Corner',
+    kicker: 'a place to breathe',
+    description: 'A soft, comforting little space for when the world is a bit too loud.',
+    glyph: 'moon',
+    status: 'coming-soon',
+  },
+];
+
+export const allSections: Section[] = [origin, ...destinations];

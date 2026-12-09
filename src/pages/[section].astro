@@ -1,0 +1,74 @@
+---
+/**
+ * Placeholder for every destination that is still forming.
+ * When a section gets real content, give it its own page file
+ * (e.g. src/pages/sky-archive.astro) and set its status to 'live'.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import Glyph from '../components/ui/Glyph.astro';
+import { destinations, type Section } from '../data/sections';
+
+export const getStaticPaths = (() =>
+  destinations
+    .filter((s) => s.status === 'coming-soon')
+    .map((section) => ({ params: { section: section.slug }, props: { section } }))) satisfies GetStaticPaths;
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+---
+
+<BaseLayout title={section.title} description={`${section.title} — ${section.description}`}>
+  <section class="soon container" aria-labelledby="soon-title">
+    <span class="soon__glyph"><Glyph name={section.glyph} size={44} /></span>
+    <p class="label">// {section.index} · {section.kicker}</p>
+    <h1 id="soon-title">{section.title}</h1>
+    <p class="soon__desc">{section.description}</p>
+    <p class="soon__note poetic">still coming into orbit.</p>
+    <Button href={`${import.meta.env.BASE_URL}#destinations`} variant="ghost">
+      <Fragment slot="icon">←</Fragment>
+      back to origin
+    </Button>
+  </section>
+</BaseLayout>
+
+<style>
+  .soon {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-4);
+    min-height: 80vh;
+    min-height: 80svh;
+    padding-top: var(--space-10);
+    text-align: center;
+  }
+
+  .soon__glyph {
+    color: var(--accent);
+    margin-bottom: var(--space-4);
+    filter: drop-shadow(0 0 14px var(--accent-glow));
+    animation: rise-in var(--dur-slow) var(--ease-cosmic) both;
+  }
+
+  h1 {
+    font-size: var(--text-display);
+    font-weight: 400;
+    letter-spacing: -0.035em;
+  }
+
+  .soon__desc {
+    max-width: 36ch;
+    color: var(--text-muted);
+  }
+
+  .soon__note {
+    margin-block: var(--space-4) var(--space-6);
+    font-size: var(--text-xl);
+    color: var(--warm);
+  }
+</style>

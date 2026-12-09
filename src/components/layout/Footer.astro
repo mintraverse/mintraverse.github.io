@@ -1,0 +1,120 @@
+---
+const email = 'mintraverse@proton.me';
+// build-time year as a fallback; the script below swaps in the visitor's real year
+const buildYear = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner" data-reveal>
+    <div class="site-footer__line" aria-hidden="true"></div>
+
+    <p class="site-footer__poem poetic">a little universe of my own.</p>
+
+    <div class="site-footer__signal">
+      <p class="site-footer__invite">send a signal across the universe.</p>
+      <a class="site-footer__email" href={`mailto:${email}`}>{email}</a>
+    </div>
+
+    <p class="site-footer__copy">
+      © <span data-year>{buildYear}</span> mintraverse<span class="cursor" aria-hidden="true">_</span>
+    </p>
+  </div>
+</footer>
+
+<script>
+  const year = String(new Date().getFullYear());
+  document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = year));
+</script>
+
+<style>
+  .site-footer {
+    position: relative;
+    padding-block: var(--space-9) var(--space-7);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .site-footer__line {
+    width: 1px;
+    height: var(--space-8);
+    margin-bottom: var(--space-6);
+    background: linear-gradient(to bottom, transparent, var(--accent-glow));
+  }
+
+  .site-footer__poem {
+    font-size: var(--text-2xl);
+    color: var(--text);
+    line-height: var(--leading-snug);
+  }
+
+  .site-footer__signal {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-7);
+  }
+
+  .site-footer__invite {
+    font-family: var(--font-heading);
+    font-size: var(--text-base);
+    color: var(--text-muted);
+  }
+
+  .site-footer__email {
+    position: relative;
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-base);
+    letter-spacing: var(--tracking-mono);
+    color: var(--accent);
+    transition:
+      color var(--dur-base) var(--ease-cosmic),
+      text-shadow var(--dur-base) var(--ease-cosmic);
+  }
+
+  .site-footer__email::after {
+    content: '';
+    position: absolute;
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.35;
+    transform-origin: left;
+    transition: opacity var(--dur-base) var(--ease-cosmic);
+  }
+
+  .site-footer__email:hover,
+  .site-footer__email:focus-visible {
+    text-shadow: 0 0 18px var(--accent-glow);
+  }
+
+  .site-footer__email:hover::after,
+  .site-footer__email:focus-visible::after {
+    opacity: 0.9;
+  }
+
+  .site-footer__copy {
+    margin-top: var(--space-8);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+  }
+
+  .cursor {
+    color: var(--accent);
+    animation: blink 1.15s steps(1, end) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      animation: none;
+    }
+  }
+</style>

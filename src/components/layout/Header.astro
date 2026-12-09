@@ -1,0 +1,66 @@
+---
+import Wordmark from '../brand/Wordmark.astro';
+
+interface Props {
+  /** hide the small logo (the hero already shows the big one) */
+  showLogo?: boolean;
+}
+
+const { showLogo = true } = Astro.props;
+const home = import.meta.env.BASE_URL;
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    {
+      showLogo ? (
+        <a href={home} class="site-header__home" aria-label="mintraverse_, back to origin">
+          <Wordmark size="small" />
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    <p class="label site-header__coords" aria-hidden="true">
+      <span class="pulse"></span> phase 01 · origin
+    </p>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: var(--z-header);
+    padding-block: var(--space-5);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .site-header__home {
+    padding: var(--space-1) var(--space-2);
+    margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1);
+    border-radius: var(--radius-sm);
+  }
+
+  .site-header__coords {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    animation: fade-in 1.2s 1.2s var(--ease-cosmic) both;
+  }
+
+  .pulse {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+  }
+</style>
