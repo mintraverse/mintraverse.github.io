@@ -9,6 +9,7 @@ import Reveal from '../components/ui/Reveal.astro';
 import SectionCard from '../components/ui/SectionCard.astro';
 import WonderStar from '../components/cosmos/WonderStar.astro';
 import { destinations } from '../data/sections';
+import { site } from '../data/site';
 
 const count = String(destinations.length).padStart(2, '0');
 ---
@@ -22,6 +23,7 @@ const count = String(destinations.length).padStart(2, '0');
       <Wordmark size="hero" as="h1" />
 
       <p class="hero__tagline">somewhere between logic and wonder.</p>
+      <p class="hero__origin">universe initialized · {site.originYear}</p>
 
       <div class="hero__cta">
         <Button href="#destinations">
@@ -130,6 +132,17 @@ const count = String(destinations.length).padStart(2, '0');
     animation: rise-in var(--dur-reveal) 950ms var(--ease-cosmic) both;
   }
 
+  /* system metadata, not another tagline */
+  .hero__origin {
+    margin-top: var(--space-6);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    animation: fade-in var(--dur-reveal) 1150ms var(--ease-cosmic) both;
+  }
+
   .hero__cta {
     margin-top: var(--space-7);
     animation: rise-in var(--dur-reveal) 1200ms var(--ease-cosmic) both;
@@ -193,7 +206,7 @@ const count = String(destinations.length).padStart(2, '0');
   }
 
   .destinations__intro {
-    color: var(--text-muted);
+    color: var(--text-secondary);
   }
 
   .warm {

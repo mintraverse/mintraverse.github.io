@@ -79,15 +79,15 @@ const buildYear = new Date().getFullYear();
   .site-footer__invite {
     font-family: var(--font-heading);
     font-size: var(--text-base);
-    color: var(--text-muted);
+    color: var(--text-secondary);
   }
 
   .site-footer__email {
     position: relative;
     padding: var(--space-1) var(--space-2);
     font-family: var(--font-mono);
-    font-size: var(--text-base);
-    letter-spacing: var(--tracking-mono);
+    font-size: 0.85em; /* ~17% under body size, so the poem stays the focal point */
+    letter-spacing: 0.01em;
     color: var(--accent);
     transition:
       color var(--dur-base) var(--ease-cosmic),
@@ -138,7 +138,6 @@ const buildYear = new Date().getFullYear();
     font-size: 0.68rem;
     letter-spacing: var(--tracking-mono);
     color: var(--text-muted);
-    opacity: 0.8;
   }
 
   .site-footer__copy {

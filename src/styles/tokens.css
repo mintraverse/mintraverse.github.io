@@ -21,8 +21,9 @@
   --border: color-mix(in oklab, var(--color-distant-stars) 18%, transparent);
   --border-strong: color-mix(in oklab, var(--color-distant-stars) 35%, transparent);
 
-  --text: var(--color-stardust);
-  --text-muted: var(--color-distant-stars);
+  --text: var(--color-stardust); /* primary        16.5:1 on deep space */
+  --text-secondary: #a3adc2; /* body & descriptions, 8.6:1 (7.4:1 on midnight blue) */
+  --text-muted: var(--color-distant-stars); /* metadata & labels, 6.2:1 (5.4:1 on midnight blue) */
 
   --accent: var(--color-aqua-splash); /* signature */
   --accent-glow: color-mix(in oklab, var(--color-aqua-splash) 35%, transparent);

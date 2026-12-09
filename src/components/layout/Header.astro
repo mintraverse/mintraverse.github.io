@@ -1,6 +1,5 @@
 ---
 import Wordmark from '../brand/Wordmark.astro';
-import { site } from '../../data/site';
 
 interface Props {
   /** hide the small logo (the hero already shows the big one) */
@@ -22,9 +21,6 @@ const home = import.meta.env.BASE_URL;
         <span />
       )
     }
-    <p class="site-header__coords">
-      <span class="pulse" aria-hidden="true"></span> universe initialized · {site.originYear}
-    </p>
   </div>
 </header>
 
@@ -49,31 +45,5 @@ const home = import.meta.env.BASE_URL;
     border-radius: var(--radius-sm);
   }
 
-  .site-header__coords {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--text-muted);
-    animation: fade-in 1.2s 1.2s var(--ease-cosmic) both;
-  }
 
-  @media (max-width: 480px) {
-    .site-header__coords {
-      letter-spacing: 0.06em;
-      white-space: nowrap;
-    }
-  }
-
-  .pulse {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent-glow);
-  }
 </style>
