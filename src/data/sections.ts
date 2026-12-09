@@ -11,7 +11,7 @@ export type GlyphName = 'origin' | 'sky' | 'wonder' | 'wave' | 'orbit' | 'code' 
 export interface Section {
   /** URL slug, e.g. /sky-archive */
   slug: string;
-  /** two-digit index shown in the UI */
+  /** two-digit card number (its own sequence, separate from the // 01–03 page section labels) */
   index: string;
   title: string;
   /** one short line under the title */
@@ -37,7 +37,7 @@ export const origin: Section = {
 export const destinations: Section[] = [
   {
     slug: 'sky-archive',
-    index: '02',
+    index: '01',
     title: 'Sky Archive',
     kicker: 'photographs of the sky',
     description: 'Clouds, dusk, moonrise. Skies collected from wherever I happened to look up.',
@@ -47,7 +47,7 @@ export const destinations: Section[] = [
   },
   {
     slug: 'little-wonders',
-    index: '03',
+    index: '02',
     title: 'Little Wonders',
     kicker: 'thoughts & discoveries',
     description: 'Small notes on things that made me pause, wonder, or smile.',
@@ -56,7 +56,7 @@ export const destinations: Section[] = [
   },
   {
     slug: 'soundwaves',
-    index: '04',
+    index: '03',
     title: 'Soundwaves',
     kicker: 'music & piano',
     description: 'Songs I keep coming back to, and the ones I am learning to play.',
@@ -65,7 +65,7 @@ export const destinations: Section[] = [
   },
   {
     slug: 'the-observatory',
-    index: '05',
+    index: '04',
     title: 'The Observatory',
     kicker: 'astronomy & science',
     description: 'Notes from looking further: stars, orbits, and the science of how it all works.',
@@ -74,7 +74,7 @@ export const destinations: Section[] = [
   },
   {
     slug: 'the-lab',
-    index: '06',
+    index: '05',
     title: 'The Lab',
     kicker: 'code & experiments',
     description: 'Personal projects, half-built ideas, and things I made to see if I could.',
@@ -83,7 +83,7 @@ export const destinations: Section[] = [
   },
   {
     slug: 'quiet-corner',
-    index: '07',
+    index: '06',
     title: 'Quiet Corner',
     kicker: 'a place to breathe',
     description: 'A soft, comforting little space for when the world is a bit too loud.',
