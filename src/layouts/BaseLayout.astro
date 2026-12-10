@@ -23,12 +23,15 @@ interface Props {
   title?: string;
   description?: string;
   showHeaderLogo?: boolean;
+  /** single-screen room (Little Wonders): no footer, no scroll, safe areas */
+  immersive?: boolean;
 }
 
 const {
   title,
   description = 'mintraverse_ — a little universe of my own. Sky photography, astronomy, music, code, and small wonders. Somewhere between logic and wonder.',
   showHeaderLogo = true,
+  immersive = false,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · mintraverse_` : 'mintraverse_ · somewhere between logic and wonder.';
@@ -40,7 +43,7 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content={immersive ? 'width=device-width, initial-scale=1, viewport-fit=cover' : 'width=device-width, initial-scale=1'} />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#090D1A" />
     <title>{fullTitle}</title>
@@ -58,7 +61,7 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
     <!-- mark JS as available so reveal styles only apply when they can be undone -->
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body>
+  <body class:list={{ 'is-immersive': immersive }}>
     <a class="skip-link" href="#main">skip to content</a>
     <Starfield />
     <div class="page">
@@ -66,7 +69,7 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
       <main id="main">
         <slot />
       </main>
-      <Footer />
+      {!immersive && <Footer />}
     </div>
     <LittleWonders />
 
@@ -103,6 +106,13 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
 
       main {
         flex: 1;
+      }
+
+      :global(html:has(body.is-immersive)),
+      :global(body.is-immersive) {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
       }
     </style>
   </body>

@@ -1,0 +1,592 @@
+---
+/**
+ * destination 02 · little wonders
+ * A single-screen room of floating photos. Photos drift. Smiles bloom.
+ * Everything comes from src/content/little-wonders.json (managed in Mission Control).
+ * The room itself is driven by src/scripts/little-wonders.ts.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { roomData } from '../lib/little-wonders';
+
+const wonders = roomData();
+const isEmpty = wonders.length === 0;
+const home = import.meta.env.BASE_URL;
+
+// a few tiny sparkles, placed once at build time
+const sparkles = Array.from({ length: 16 }, (_, i) => ({
+  x: Math.round(Math.random() * 96 + 2),
+  y: Math.round(Math.random() * 92 + 4),
+  s: (Math.random() * 6 + 5).toFixed(1),
+  d: (Math.random() * 5).toFixed(2),
+  t: (Math.random() * 3 + 3.5).toFixed(2),
+  c: ['aqua', 'lavender', 'butter', 'peach', 'stardust'][i % 5],
+}));
+---
+
+<BaseLayout
+  title="Little Wonders"
+  description="miintra’s little space. the extraordinary in the ordinary."
+  immersive
+>
+  <section class="room" aria-label="little wonders, a room of tiny joys" data-room data-empty={isEmpty ? '' : undefined}>
+    <div class="ambient" aria-hidden="true" data-ambient></div>
+    <div class="sparkles" aria-hidden="true">
+      {
+        sparkles.map((p) => (
+          <span
+            class={`sparkle sparkle--${p.c}`}
+            style={`left:${p.x}%;top:${p.y}%;--sz:${p.s}px;--delay:${p.d}s;--tw:${p.t}s`}
+          />
+        ))
+      }
+    </div>
+
+    <div class="room__top container">
+      <p class="label room__label">// destination 02 · little wonders</p>
+    </div>
+
+    <div class="stage" data-stage></div>
+
+    {
+      !isEmpty && (
+        <button type="button" class="hold" data-hold aria-hidden="true" tabindex="-1" aria-label="holding this one. resume drift">
+          holding this one · <span class="hold__accent">resume drift</span>
+        </button>
+      )
+    }
+
+    {isEmpty && <p class="room__empty poetic" data-empty-msg>little wonders are finding their way here.</p>}
+    <p class="room__empty poetic" data-lost-msg hidden>little wonders are finding their way here.</p>
+
+    <div class="room__foot" data-foot>
+      <p class="tagline poetic">
+        <span>miintra’s little space.</span>
+        <span>the extraordinary in the ordinary.</span>
+      </p>
+
+      <div class="smile" data-smile>
+        <button type="button" class="smile__btn" data-smile-btn aria-label="made you smile? tap to say so">
+          <svg class="smile__icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.25" />
+            <path d="M8.2 14.1c.9 1.35 2.25 2.05 3.8 2.05s2.9-.7 3.8-2.05" />
+            <circle class="smile__eye" cx="9.1" cy="9.9" r=".9" />
+            <circle class="smile__eye" cx="14.9" cy="9.9" r=".9" />
+          </svg>
+        </button>
+        <p class="smile__text" aria-live="polite">
+          <button type="button" class="smile__ask" data-smile-ask>made you smile?</button>
+          <span class="smile__done" data-smile-done aria-hidden="true">
+            <span>one smile unlocked!</span>
+            <span>mission accomplished :)</span>
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <nav class="controls controls--back" aria-label="leave the room">
+      <a class="ctrl ctrl--text" href={home} aria-label="back to origin">
+        <span aria-hidden="true">←</span> origin
+      </a>
+    </nav>
+
+    {
+      !isEmpty && (
+        <div class="controls controls--room" role="group" aria-label="room controls">
+          <button type="button" class="ctrl ctrl--icon" data-shuffle aria-label="shuffle the room" title="shuffle">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M3 7h3.5c2.2 0 3.6 1.1 4.8 3.2l1.4 2.6c1.2 2.1 2.6 3.2 4.8 3.2H21" />
+              <path d="M3 17h3.5c1.3 0 2.3-.4 3.1-1.1M14.4 8.1c.8-.7 1.8-1.1 3.1-1.1H21" />
+              <path d="M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="ctrl ctrl--icon"
+            data-pause
+            aria-pressed="false"
+            aria-label="pause the room"
+            title="pause"
+          >
+            <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M9 6.5v11M15 6.5v11" />
+            </svg>
+            <svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M8.5 6.2v11.6L18 12z" />
+            </svg>
+          </button>
+        </div>
+      )
+    }
+  </section>
+
+  <script type="application/json" data-wonders set:html={JSON.stringify(wonders)} />
+</BaseLayout>
+
+<script>
+  import { mountRoom } from '../scripts/little-wonders';
+  mountRoom();
+</script>
+
+<style is:global>
+  @property --amb {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgb(180 167 214 / 0.16);
+  }
+
+  body.is-immersive .site-header {
+    padding-top: calc(var(--space-5) + env(safe-area-inset-top));
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  body.is-immersive .skip-link {
+    display: none;
+  }
+</style>
+
+<style>
+  .room {
+    --butter: #f5dfa0;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --edge: clamp(1rem, 3vw, 2rem);
+    position: fixed;
+    inset: 0;
+    z-index: 0; /* own layer under the site header */
+    overflow: hidden;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* ───────── ambient light ───────── */
+  .ambient {
+    position: absolute;
+    inset: -10%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 44%, var(--amb) 0%, transparent 38%),
+      radial-gradient(ellipse 40% 34% at 12% 88%, rgb(245 223 160 / 0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 42% 36% at 88% 12%, rgb(180 167 214 / 0.09) 0%, transparent 70%),
+      radial-gradient(ellipse 36% 30% at 86% 86%, rgb(133 224 212 / 0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 34% 28% at 10% 18%, rgb(242 198 182 / 0.04) 0%, transparent 70%);
+    transition: --amb 2.6s var(--ease-drift);
+    animation: ambient-breathe 28s var(--ease-drift) infinite alternate;
+  }
+
+  @keyframes ambient-breathe {
+    from {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.06) translate3d(-1%, 1%, 0);
+    }
+  }
+
+  /* ───────── tiny sparkles ───────── */
+  .sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .sparkle {
+    position: absolute;
+    width: var(--sz);
+    height: var(--sz);
+    color: var(--color-stardust);
+    opacity: 0;
+    background: currentColor;
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    filter: drop-shadow(0 0 4px currentColor);
+    animation: twinkle var(--tw) var(--ease-drift) var(--delay) infinite;
+  }
+
+  .sparkle--aqua { color: var(--color-aqua-splash); }
+  .sparkle--lavender { color: var(--color-cosmic-lavender); }
+  .sparkle--butter { color: var(--butter); }
+  .sparkle--peach { color: var(--color-pale-peach); }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+    50% { opacity: 0.75; transform: scale(1) rotate(45deg); }
+  }
+
+  .room.is-still .ambient,
+  .room.is-still .sparkle {
+    animation-play-state: paused;
+  }
+
+  /* ───────── label ───────── */
+  .room__top {
+    position: absolute;
+    inset: 0 0 auto 0;
+    padding-top: calc(var(--safe-t) + var(--space-5) + 2.15rem);
+    padding-left: max(var(--page-gutter), var(--safe-l));
+    pointer-events: none;
+  }
+
+  .room__label {
+    margin: 0;
+  }
+
+  /* ───────── stage: floating photos ───────── */
+  .stage {
+    position: absolute;
+    inset: 0;
+  }
+
+  .stage :global(.wonder) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0;
+    margin: 0;
+    width: 100px;
+    height: 100px;
+    border: 1px solid rgb(232 237 245 / 0.16);
+    border-radius: 1.1em;
+    background: rgb(20 29 53 / 0.6);
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0;
+    will-change: transform, opacity;
+    box-shadow:
+      0 0.9em 2.6em -0.8em rgb(3 6 14 / 0.75),
+      0 0 2.4em -0.2em color-mix(in srgb, var(--glow, #b4a7d6) 40%, transparent);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .stage :global(.wonder.is-featured) {
+    border-color: rgb(232 237 245 / 0.22);
+    box-shadow:
+      0 1.4em 3.6em -1em rgb(3 6 14 / 0.8),
+      0 0 4.2em 0 color-mix(in srgb, var(--glow, #b4a7d6) 42%, transparent);
+  }
+
+  .stage :global(.wonder img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .stage :global(.wonder:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgb(133 224 212 / 0.18);
+    border-radius: 1.1em;
+  }
+
+  .room__empty {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(44% - 1.3em);
+    width: min(26ch, 86vw);
+    margin: 0 auto;
+    text-align: center;
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    color: var(--text-secondary);
+    animation: rise-in var(--dur-reveal) var(--ease-cosmic) both;
+  }
+
+  /* ───────── foot: tagline + smile bloom ───────── */
+  .room__foot {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--safe-b) + clamp(0.9rem, 3vh, 1.75rem));
+    transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+    gap: clamp(0.55rem, 1.6vh, 0.9rem);
+    width: min(30rem, 100vw - 2 * var(--edge) - 2 * 4.5rem);
+    text-align: center;
+    pointer-events: none;
+    z-index: 30;
+  }
+
+  .tagline {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin: 0;
+    /* +10% on the first line */
+    font-size: clamp(1.155rem, 1.045rem + 0.55vw, 1.54rem);
+    line-height: 1.2;
+    color: var(--warm);
+  }
+
+  /* philosophy line: small mono, lavender, about half the first line */
+  .tagline span:last-child {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-size: 0.53em;
+    letter-spacing: var(--tracking-mono);
+    line-height: 1.4;
+    color: var(--accent-soft);
+  }
+
+  .smile {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    pointer-events: auto;
+  }
+
+  .smile__btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    transition: color 600ms var(--ease-cosmic), filter 600ms var(--ease-cosmic);
+  }
+
+  .smile__btn:hover {
+    filter: drop-shadow(0 0 8px rgb(133 224 212 / 0.45));
+  }
+
+  .smile__icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+
+  .smile__eye {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .smile.is-bloomed .smile__btn {
+    color: var(--butter);
+    filter: drop-shadow(0 0 10px rgb(245 223 160 / 0.5));
+  }
+
+  .smile__btn.is-bouncing .smile__icon {
+    animation: smile-bounce 620ms var(--ease-cosmic);
+  }
+
+  @keyframes smile-bounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.22) translateY(-2px); }
+    65% { transform: scale(0.94); }
+    100% { transform: scale(1); }
+  }
+
+  /* both messages share one cell sized for two lines, so nothing above ever moves */
+  .smile__text {
+    display: grid;
+    min-height: calc(2 * 1.6em);
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .smile__ask,
+  .smile__done {
+    grid-area: 1 / 1;
+    align-self: start;
+    transition: opacity 700ms var(--ease-cosmic), visibility 0s linear 0s;
+  }
+
+  .smile__ask[aria-hidden='true'],
+  .smile__done[aria-hidden='true'] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 400ms var(--ease-cosmic), visibility 0s linear 400ms;
+  }
+
+  .smile__ask {
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .smile__ask:hover {
+    color: var(--text);
+  }
+
+  .smile__done {
+    display: grid;
+  }
+
+  .smile__done span:first-child {
+    color: var(--butter);
+  }
+
+  .smile__done span:last-child {
+    font-size: 0.9em; /* secondary feedback */
+    color: var(--text-muted); /* distant stars: system feedback, not philosophy */
+  }
+
+  :global(.bloom-particle) {
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  /* ───────── controls ───────── */
+  .controls {
+    position: absolute;
+    bottom: calc(var(--safe-b) + clamp(0.9rem, 3vh, 1.75rem));
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    z-index: 30;
+  }
+
+  .controls--back {
+    left: calc(var(--safe-l) + var(--edge));
+  }
+
+  .controls--room {
+    right: calc(var(--safe-r) + var(--edge));
+  }
+
+  .ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    min-height: 38px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: rgb(9 13 26 / 0.45);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-cosmic),
+      border-color var(--dur-fast) var(--ease-cosmic);
+  }
+
+  .ctrl:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .ctrl--text {
+    padding: 0 0.95rem;
+  }
+
+  .ctrl--icon {
+    width: 38px;
+    padding: 0;
+  }
+
+  .ctrl svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ctrl .i-play {
+    display: none;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .ctrl[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  }
+
+  .ctrl[aria-pressed='true'] .i-play { display: block; }
+  .ctrl[aria-pressed='true'] .i-pause { display: none; }
+
+  /* ───────── holding indicator: its place under the photo is always kept ───────── */
+  .hold {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    z-index: 25;
+    height: 30px;
+    padding: 0 0.85rem;
+    transform: translateX(-50%);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    font-family: var(--font-mono);
+    font-size: calc(var(--text-xs) * 0.87); /* ~13% smaller than the other labels */
+    letter-spacing: var(--tracking-mono);
+    white-space: nowrap;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 900ms var(--ease-drift),
+      visibility 0s linear 900ms,
+      color var(--dur-fast) var(--ease-cosmic);
+  }
+
+  .room.is-holding .hold {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 900ms var(--ease-drift),
+      visibility 0s linear 0s,
+      color var(--dur-fast) var(--ease-cosmic);
+  }
+
+  .hold:hover {
+    color: var(--text);
+  }
+
+  .hold__accent {
+    color: var(--accent);
+  }
+
+  /* small screens: controls get their own row under the smile */
+  @media (max-width: 600px) {
+    .room__foot {
+      bottom: calc(var(--safe-b) + clamp(0.9rem, 3vh, 1.75rem) + 38px + 0.6rem);
+      width: calc(100vw - 2 * var(--edge));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .smile__btn.is-bouncing .smile__icon {
+      animation: none;
+    }
+
+    .ambient,
+    .sparkle {
+      animation: none;
+    }
+
+    .sparkle {
+      opacity: 0.45;
+    }
+  }
+</style>

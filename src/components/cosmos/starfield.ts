@@ -128,8 +128,11 @@ export function mountStarfield(canvas: HTMLCanvasElement): () => void {
     raf = requestAnimationFrame(frame);
   }
 
+  // a page can ask the sky to hold still (Little Wonders' pause button)
+  let still = false;
+
   function start() {
-    if (running || reduced) return;
+    if (running || reduced || still || document.hidden) return;
     running = true;
     last = performance.now();
     raf = requestAnimationFrame(frame);
@@ -152,6 +155,12 @@ export function mountStarfield(canvas: HTMLCanvasElement): () => void {
   };
 
   const onVisibility = () => (document.hidden ? stop() : start());
+
+  const onStill = (e: Event) => {
+    still = Boolean((e as CustomEvent<boolean>).detail);
+    if (still) stop();
+    else start();
+  };
 
   const onMotionChange = () => {
     reduced = motionQuery.matches;
@@ -177,6 +186,7 @@ export function mountStarfield(canvas: HTMLCanvasElement): () => void {
   window.addEventListener('pointermove', onPointer, { passive: true });
   document.addEventListener('visibilitychange', onVisibility);
   motionQuery.addEventListener('change', onMotionChange);
+  document.addEventListener('mintraverse:still', onStill);
 
   return () => {
     stop();
@@ -185,5 +195,6 @@ export function mountStarfield(canvas: HTMLCanvasElement): () => void {
     window.removeEventListener('pointermove', onPointer);
     document.removeEventListener('visibilitychange', onVisibility);
     motionQuery.removeEventListener('change', onMotionChange);
+    document.removeEventListener('mintraverse:still', onStill);
   };
 }
