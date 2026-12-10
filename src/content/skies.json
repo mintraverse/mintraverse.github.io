@@ -44,10 +44,13 @@
       "height": 960,
       "thumbWidth": 480,
       "thumbHeight": 360,
-      "captureDate": null,
-      "captureTime": null,
-      "tags": [],
-      "note": "",
+      "captureDate": "2003-02-01",
+      "captureTime": "14:50",
+      "tags": [
+        "blue-hour",
+        "sunset"
+      ],
+      "note": "my sky ...",
       "includeInRandomSky": true,
       "includeInQuietCorner": true,
       "includeInDailySky": true,
