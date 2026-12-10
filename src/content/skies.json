@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "nextId": 1,
+  "nextId": 11,
   "tags": [
     {
       "id": "golden-hour",
@@ -35,5 +35,246 @@
       "label": "daylight"
     }
   ],
-  "skies": []
+  "skies": [
+    {
+      "id": "SKY-0001",
+      "image": "assets/skies/sky-0001.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0001.webp",
+      "width": 1280,
+      "height": 960,
+      "thumbWidth": 480,
+      "thumbHeight": 360,
+      "captureDate": null,
+      "captureTime": null,
+      "tags": [],
+      "note": "",
+      "includeInRandomSky": true,
+      "includeInQuietCorner": true,
+      "includeInDailySky": true,
+      "palette": [
+        "#1B191B",
+        "#A0AAB9",
+        "#8693A8",
+        "#C6B8AF",
+        "#483E3C"
+      ],
+      "addedAt": "2026-12-10T05:22:23.704Z"
+    },
+    {
+      "id": "SKY-0002",
+      "image": "assets/skies/sky-0002.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0002.webp",
+      "width": 1280,
+      "height": 960,
+      "thumbWidth": 480,
+      "thumbHeight": 360,
+      "captureDate": null,
+      "captureTime": null,
+      "tags": [],
+      "note": "",
+      "includeInRandomSky": true,
+      "includeInQuietCorner": true,
+      "includeInDailySky": true,
+      "palette": [
+        "#6094D3",
+        "#20261D",
+        "#8CC0F1",
+        "#797849",
+        "#464F2E"
+      ],
+      "addedAt": "2026-12-10T05:22:23.716Z"
+    },
+    {
+      "id": "SKY-0003",
+      "image": "assets/skies/sky-0003.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0003.webp",
+      "width": 1280,
+      "height": 960,
+      "thumbWidth": 480,
+      "thumbHeight": 360,
+      "captureDate": null,
+      "captureTime": null,
+      "tags": [],
+      "note": "",
+      "includeInRandomSky": true,
+      "includeInQuietCorner": true,
+      "includeInDailySky": true,
+      "palette": [
+        "#101113",
+        "#5E7588",
+        "#3F546E",
+        "#8E9CA1",
+        "#CCD0CC"
+      ],
+      "addedAt": "2026-12-10T05:22:23.721Z"
+    },
+    {
+      "id": "SKY-0004",
+      "image": "assets/skies/sky-0004.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0004.webp",
+      "width": 1136,
+      "height": 876,
+      "thumbWidth": 480,
+      "thumbHeight": 370,
+      "captureDate": null,
+      "captureTime": null,
+      "tags": [],
+      "note": "",
+      "includeInRandomSky": true,
+      "includeInQuietCorner": true,
+      "includeInDailySky": true,
+      "palette": [
+        "#151314",
+        "#3B3A38",
+        "#848A91",
+        "#A3A7A9",
+        "#626C76"
+      ],
+      "addedAt": "2026-12-10T05:22:23.727Z"
+    },
+    {
+      "id": "SKY-0005",
+      "image": "assets/skies/sky-0005.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0005.webp",
+      "width": 1280,
+      "height": 960,
+      "thumbWidth": 480,
+      "thumbHeight": 360,
+      "captureDate": null,
+      "captureTime": null,
+      "tags": [],
+      "note": "",
+      "includeInRandomSky": true,
+      "includeInQuietCorner": true,
+      "includeInDailySky": true,
+      "palette": [
+        "#241E1F",
+        "#D9DFE5",
+        "#4F4948",
+        "#ADB6BF",
+        "#75808D"
+      ],
+      "addedAt": "2026-12-10T05:22:23.732Z"
+    },
+    {
+      "id": "SKY-0006",
+      "image": "assets/skies/sky-0006.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0006.webp",
+      "width": 1280,
+      "height": 960,
+      "thumbWidth": 480,
+      "thumbHeight": 360,
+      "captureDate": null,
+      "captureTime": null,
+      "tags": [],
+      "note": "",
+      "includeInRandomSky": true,
+      "includeInQuietCorner": true,
+      "includeInDailySky": true,
+      "palette": [
+        "#5B7BA9",
+        "#121215",
+        "#879FC2",
+        "#DDE3E6",
+        "#383E4D"
+      ],
+      "addedAt": "2026-12-10T05:22:23.740Z"
+    },
+    {
+      "id": "SKY-0007",
+      "image": "assets/skies/sky-0007.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0007.webp",
+      "width": 1280,
+      "height": 960,
+      "thumbWidth": 480,
+      "thumbHeight": 360,
+      "captureDate": null,
+      "captureTime": null,
+      "tags": [],
+      "note": "",
+      "includeInRandomSky": true,
+      "includeInQuietCorner": true,
+      "includeInDailySky": true,
+      "palette": [
+        "#171819",
+        "#89989F",
+        "#AEB4B0",
+        "#D8D6C7",
+        "#59666F"
+      ],
+      "addedAt": "2026-12-10T05:22:23.746Z"
+    },
+    {
+      "id": "SKY-0008",
+      "image": "assets/skies/sky-0008.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0008.webp",
+      "width": 1280,
+      "height": 960,
+      "thumbWidth": 480,
+      "thumbHeight": 360,
+      "captureDate": null,
+      "captureTime": null,
+      "tags": [],
+      "note": "",
+      "includeInRandomSky": true,
+      "includeInQuietCorner": true,
+      "includeInDailySky": true,
+      "palette": [
+        "#0E0E10",
+        "#3B3A39",
+        "#5F6566",
+        "#8F9287",
+        "#D1CAA8"
+      ],
+      "addedAt": "2026-12-10T05:22:23.754Z"
+    },
+    {
+      "id": "SKY-0009",
+      "image": "assets/skies/sky-0009.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0009.webp",
+      "width": 1280,
+      "height": 960,
+      "thumbWidth": 480,
+      "thumbHeight": 360,
+      "captureDate": null,
+      "captureTime": null,
+      "tags": [],
+      "note": "",
+      "includeInRandomSky": true,
+      "includeInQuietCorner": true,
+      "includeInDailySky": true,
+      "palette": [
+        "#52739D",
+        "#232D18",
+        "#8B9DB1",
+        "#625E38",
+        "#CED5DB"
+      ],
+      "addedAt": "2026-12-10T05:22:23.760Z"
+    },
+    {
+      "id": "SKY-0010",
+      "image": "assets/skies/sky-0010.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0010.webp",
+      "width": 1280,
+      "height": 960,
+      "thumbWidth": 480,
+      "thumbHeight": 360,
+      "captureDate": null,
+      "captureTime": null,
+      "tags": [],
+      "note": "",
+      "includeInRandomSky": true,
+      "includeInQuietCorner": true,
+      "includeInDailySky": true,
+      "palette": [
+        "#18191B",
+        "#8192A4",
+        "#AFB9BE",
+        "#5B7086",
+        "#DBE2DC"
+      ],
+      "addedAt": "2026-12-10T05:22:23.767Z"
+    }
+  ]
 }
