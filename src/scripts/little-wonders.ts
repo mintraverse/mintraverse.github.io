@@ -897,7 +897,7 @@ function prefersReduced() {
 // ───────── Smile Bloom ─────────
 const SPARK = 'M12 1.5c.5 4.6 1.9 6.9 4.6 8.4 1.2.6 2.6 1 4.4 1.1-4.6.5-6.9 1.9-8.4 4.6-.6 1.2-1 2.6-1.1 4.4-.5-4.6-1.9-6.9-4.6-8.4C5.7 11 4.3 10.6 2.5 10.5c4.6-.5 6.9-1.9 8.4-4.6.6-1.2 1-2.6 1.1-4.4z';
 const HEART = 'M12 20.3s-7.6-4.6-9-9.4C2 7.4 4.3 4.6 7.3 4.6c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3 0 5.3 2.8 4.3 6.3-1.4 4.8-9 9.4-9 9.4z';
-const BLOOM_COLOURS = ['#F5DFA0', '#85E0D4', '#B4A7D6']; // pastel yellow, aqua splash, cosmic lavender
+const BLOOM_COLOURS = ['#F0CF7E', '#85E0D4', '#B4A7D6']; // soft gold, aqua splash, cosmic lavender
 
 function mountSmileBloom() {
   const wrap = document.querySelector<HTMLElement>('[data-smile]');
@@ -936,12 +936,17 @@ function burst(origin: HTMLElement) {
   const r = origin.getBoundingClientRect();
   const cx = r.left + r.width / 2;
   const cy = r.top + r.height / 2;
-  const count = 10 + Math.floor(Math.random() * 5); // 10–14
+  // never rise over the signature: sparkles stay below the tagline's last line
+  const tag = document.querySelector('.tagline')?.getBoundingClientRect();
+  const ceiling = tag ? tag.bottom + 4 : -Infinity;
+  const count = 11 + Math.floor(Math.random() * 4); // 11–14
   const step = (Math.PI * 2) / count;
   for (let i = 0; i < count; i++) {
     const heart = Math.random() < 0.2;
     const colour = BLOOM_COLOURS[Math.floor(Math.random() * BLOOM_COLOURS.length)];
-    const size = heart ? rand(7, 9) : rand(6, 11);
+    // a mix of small and medium twinkles (about 15% larger than before)
+    const medium = !heart && Math.random() < 0.45;
+    const size = heart ? rand(8, 10.5) : medium ? rand(11, 14) : rand(6.5, 9);
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     el.setAttribute('viewBox', '0 0 24 24');
     el.setAttribute('width', String(size));
@@ -952,26 +957,28 @@ function burst(origin: HTMLElement) {
     path.setAttribute('d', heart ? HEART : SPARK);
     path.setAttribute('fill', colour);
     el.append(path);
-    el.style.filter = `drop-shadow(0 0 ${(size / 2.5).toFixed(1)}px ${colour})`;
+    el.style.filter = `drop-shadow(0 0 ${(size / 2.2).toFixed(1)}px ${colour})`;
     document.body.append(el);
 
-    // evenly around the icon with a little jitter; an ellipse, flatter on top
+    // evenly around the icon with a little jitter; a wide ellipse, flatter on top
     const angle = i * step + rand(-0.25, 0.25);
     const up = Math.sin(angle) < 0;
-    const dx = Math.cos(angle) * rand(30, 58);
-    const dy = Math.sin(angle) * (up ? rand(14, 22) : rand(18, 32));
-    const dur = rand(1200, 1800);
-    const spin = rand(-40, 40);
+    const dx = Math.cos(angle) * rand(44, 82);
+    let dy = Math.sin(angle) * (up ? rand(18, 30) : rand(26, 44));
     const x0 = cx - size / 2;
     const y0 = cy - size / 2;
-    const peak = rand(0.55, 0.8);
+    if (up) dy = Math.max(dy, ceiling - y0); // clip the rise at the signature
+    const dur = rand(1300, 1900);
+    const spin = rand(-50, 50);
+    const peak = rand(0.7, 0.95);
     const anim = el.animate(
       [
-        { transform: `translate(${x0}px, ${y0}px) scale(0.4) rotate(0deg)`, opacity: 0 },
-        { transform: `translate(${x0 + dx * 0.55}px, ${y0 + dy * 0.55}px) scale(1) rotate(${spin * 0.4}deg)`, opacity: peak, offset: 0.3 },
-        { transform: `translate(${x0 + dx}px, ${y0 + dy}px) scale(0.7) rotate(${spin}deg)`, opacity: 0 },
+        { transform: `translate(${x0}px, ${y0}px) scale(0.3) rotate(0deg)`, opacity: 0 },
+        { transform: `translate(${x0 + dx * 0.5}px, ${y0 + dy * 0.5}px) scale(1.1) rotate(${spin * 0.4}deg)`, opacity: peak, offset: 0.28 },
+        { transform: `translate(${x0 + dx * 0.8}px, ${y0 + dy * 0.8}px) scale(0.9) rotate(${spin * 0.75}deg)`, opacity: peak * 0.75, offset: 0.62 },
+        { transform: `translate(${x0 + dx}px, ${y0 + dy}px) scale(0.6) rotate(${spin}deg)`, opacity: 0 },
       ],
-      { duration: dur, easing: 'cubic-bezier(0.33, 1, 0.68, 1)', delay: rand(0, 90), fill: 'both' },
+      { duration: dur, easing: 'cubic-bezier(0.33, 1, 0.68, 1)', delay: rand(0, 120), fill: 'both' },
     );
     anim.onfinish = () => el.remove();
     anim.oncancel = () => el.remove();

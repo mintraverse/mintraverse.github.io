@@ -148,6 +148,9 @@ const sparkles = Array.from({ length: 16 }, (_, i) => ({
 <style>
   .room {
     --butter: #f5dfa0;
+    /* smile states: a touch more golden than the peach title, so they don't blend */
+    --smile-gold: #f0cf7e; /* the icon once smiled */
+    --smile-cream: #f6ecd0; /* "one smile unlocked!", paler than the icon */
     --safe-t: env(safe-area-inset-top, 0px);
     --safe-b: env(safe-area-inset-bottom, 0px);
     --safe-l: env(safe-area-inset-left, 0px);
@@ -371,8 +374,8 @@ const sparkles = Array.from({ length: 16 }, (_, i) => ({
   }
 
   .smile.is-bloomed .smile__btn {
-    color: var(--butter);
-    filter: drop-shadow(0 0 10px rgb(245 223 160 / 0.5));
+    color: var(--smile-gold);
+    filter: drop-shadow(0 0 10px rgb(240 207 126 / 0.5));
   }
 
   .smile__btn.is-bouncing .smile__icon {
@@ -432,7 +435,7 @@ const sparkles = Array.from({ length: 16 }, (_, i) => ({
   }
 
   .smile__done span:first-child {
-    color: var(--butter);
+    color: var(--smile-cream);
   }
 
   .smile__done span:last-child {
