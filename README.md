@@ -22,7 +22,7 @@ src/
 │   ├── base.css       reset, element defaults, utilities (.container, .label, .poetic)
 │   └── motion.css     keyframes, scroll reveal, reduced-motion rules
 ├── content/           content managed by Mission Control (JSON, safe to edit by hand)
-│   ├── skies.json     sky archive: tags + skies (ids, images, dates, palette, flags)
+│   ├── skies.json     sky archive: epochs + tags + skies (ids, epoch, images, dates, palette, flags)
 │   └── wonders.json   hidden star messages
 ├── data/sections.ts   the 7 sections: edit here to rename / reorder / go live
 ├── lib/skies.ts       sky archive types + helpers (sorting, stats, timeline, labels)

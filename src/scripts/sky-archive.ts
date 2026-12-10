@@ -5,6 +5,7 @@
 
 interface ClientSky {
   id: string;
+  displayId: string;
   image: string;
   width: number;
   height: number;
@@ -48,6 +49,10 @@ export function initSkyArchive() {
   const tiles = [...document.querySelectorAll<HTMLLIElement>('[data-gallery] .tile')];
   const tagButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter-tag]')];
   const monthButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter-month]')];
+  const epochButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter-epoch]')];
+  const clearEpochButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-clear-epoch]')];
+  const epochActive = document.querySelector<HTMLElement>('[data-epoch-active]');
+  const epochActiveLabel = document.querySelector<HTMLElement>('[data-epoch-active-label]');
   const status = document.querySelector<HTMLElement>('[data-filter-status]');
   const noMatch = document.querySelector<HTMLElement>('[data-no-match]');
   const gallery = document.querySelector<HTMLElement>('[data-gallery]');
@@ -55,6 +60,7 @@ export function initSkyArchive() {
   /* ───────── filters ───────── */
   let activeTag = '';
   let activeMonth = '';
+  let activeEpoch = '';
 
   const visibleIndexes = () =>
     tiles.filter((t) => !t.hidden).map((t) => Number(t.dataset.index));
@@ -64,7 +70,8 @@ export function initSkyArchive() {
     for (const tile of tiles) {
       const okTag = !activeTag || (tile.dataset.tags ?? '').split(' ').includes(activeTag);
       const okMonth = !activeMonth || tile.dataset.month === activeMonth;
-      tile.hidden = !(okTag && okMonth);
+      const okEpoch = !activeEpoch || tile.dataset.epoch === activeEpoch;
+      tile.hidden = !(okTag && okMonth && okEpoch);
       if (!tile.hidden) shown++;
     }
     tagButtons.forEach((b) => {
@@ -77,19 +84,53 @@ export function initSkyArchive() {
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', String(on));
     });
+    epochButtons.forEach((b) => {
+      const on = b.dataset.filterEpoch === activeEpoch;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    // tag counts follow the chosen epoch (whole archive when none); hero stats stay global
+    const inEpoch = tiles.filter((t) => !activeEpoch || t.dataset.epoch === activeEpoch);
+    tagButtons.forEach((b) => {
+      const n = b.querySelector<HTMLElement>('[data-count]');
+      if (!n) return;
+      const id = b.dataset.filterTag ?? '';
+      const count = id ? inEpoch.filter((t) => (t.dataset.tags ?? '').split(' ').includes(id)).length : inEpoch.length;
+      n.textContent = String(count);
+      // a mood with no skies in this epoch is hidden (the selected one stays, so it can still be cleared)
+      b.hidden = Boolean(id) && count === 0 && id !== activeTag;
+    });
+    if (epochActive) epochActive.hidden = !activeEpoch;
+    if (epochActiveLabel) epochActiveLabel.textContent = epochButtons.find((b) => b.dataset.filterEpoch === activeEpoch)?.dataset.label ?? '';
     if (noMatch) noMatch.hidden = shown > 0;
     if (status) {
-      const parts = [
-        tagButtons.find((b) => activeTag && b.dataset.filterTag === activeTag)?.dataset.label,
-        monthButtons.find((b) => activeMonth && b.dataset.filterMonth === activeMonth)?.dataset.label,
-      ].filter(Boolean);
-      status.textContent = activeTag || activeMonth ? `showing ${shown} of ${tiles.length} · ${parts.join(' · ')}` : '';
+      // the epoch is already shown by its card and the "viewing" chip; only a tag or month gets a short count
+      status.textContent = activeTag || activeMonth ? `${shown} ${shown === 1 ? 'sky' : 'skies'} found` : '';
     }
+    const rnd = document.querySelector<HTMLButtonElement>('[data-random]');
+    if (rnd) rnd.disabled = !visibleIndexes().some((i) => skies[i].random);
   }
 
   tagButtons.forEach((b) =>
     b.addEventListener('click', () => {
       activeTag = b.dataset.filterTag ?? '';
+      applyFilters();
+    }),
+  );
+
+  epochButtons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const e = b.dataset.filterEpoch ?? '';
+      activeEpoch = activeEpoch === e ? '' : e;
+      applyFilters();
+      // land on the archive heading ("// the archive · every sky, so far."), not the photos
+      if (activeEpoch) document.querySelector('.archive')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }),
+  );
+
+  clearEpochButtons.forEach((b) =>
+    b.addEventListener('click', () => {
+      activeEpoch = '';
       applyFilters();
     }),
   );
@@ -125,8 +166,8 @@ export function initSkyArchive() {
     img.src = sky.image;
     img.width = sky.width;
     img.height = sky.height;
-    img.alt = `sky ${sky.id}${sky.date ? `, ${sky.date}` : ''}`;
-    if (idEl) idEl.textContent = sky.id.toLowerCase();
+    img.alt = `sky ${sky.displayId.toLowerCase()}${sky.date ? `, ${sky.date}` : ''}`;
+    if (idEl) idEl.textContent = sky.displayId.toLowerCase();
     if (whenEl) whenEl.textContent = [sky.date, sky.time].filter(Boolean).join(' · ');
     if (tagsEl) {
       tagsEl.replaceChildren(
@@ -224,18 +265,20 @@ export function initSkyArchive() {
   );
 
   /* ───────── random sky ───────── */
-  const randomPool = skies.map((s, i) => (s.random ? i : -1)).filter((i) => i >= 0);
+  // random sky follows the active epoch / tag / month filters + random-sky eligibility
   const randomBtn = document.querySelector<HTMLButtonElement>('[data-random]');
-  if (!randomPool.length && randomBtn) randomBtn.hidden = true;
+  if (!skies.some((s) => s.random) && randomBtn) randomBtn.hidden = true;
   let lastRandom = -1;
   randomBtn?.addEventListener('click', () => {
+    const randomPool = visibleIndexes().filter((i) => skies[i].random);
+    if (!randomPool.length) return;
     let pick = randomPool[Math.floor(Math.random() * randomPool.length)];
     if (randomPool.length > 1) {
       while (pick === lastRandom) pick = randomPool[Math.floor(Math.random() * randomPool.length)];
     }
     lastRandom = pick;
-    const all = skies.map((_, i) => i);
-    open(all, pick);
+    const vis = visibleIndexes();
+    open(vis, vis.indexOf(pick));
   });
 
   /* ───────── a sky for today ───────── */
@@ -258,10 +301,10 @@ export function initSkyArchive() {
     todayImg.src = chosen.s.image;
     todayImg.width = chosen.s.width;
     todayImg.height = chosen.s.height;
-    todayImg.alt = `today's sky, ${chosen.s.id}`;
+    todayImg.alt = `today's sky, ${chosen.s.displayId.toLowerCase()}`;
     if (todayWhen) {
       const shot = [chosen.s.date, chosen.s.time].filter(Boolean).join(' · ');
-      todayWhen.textContent = `${chosen.s.id.toLowerCase()}${shot ? ` · ${shot}` : ''}`;
+      todayWhen.textContent = `${chosen.s.displayId.toLowerCase()}${shot ? ` · ${shot}` : ''}`;
     }
     todayBtn.hidden = false;
     todayBtn.addEventListener('click', () => open([chosen.i], 0));

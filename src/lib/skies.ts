@@ -10,8 +10,19 @@ export interface SkyTag {
   label: string;
 }
 
+/** Epoch = a chapter of time. Each sky belongs to exactly one. */
+export interface Epoch {
+  code: string; // EP00
+  title: string;
+  description: string;
+  year: number | null;
+  nextSeq: number;
+}
+
 export interface Sky {
-  id: string; // SKY-0001
+  id: string; // SKY-0001 (internal, also the file name; never changes)
+  epoch: string; // EP00
+  epochSeq: number; // running number inside the epoch → display id SKY-EP00-0001
   image: string; // assets/skies/sky-0001.webp (relative to the site root)
   thumbnail: string;
   width: number;
@@ -32,6 +43,8 @@ export interface Sky {
 export interface SkyManifest {
   schemaVersion: number;
   nextId: number;
+  defaultEpoch: string;
+  epochs: Epoch[];
   tags: SkyTag[];
   skies: Sky[];
 }
@@ -45,6 +58,21 @@ function sortKey(s: Sky) {
 
 export const skies: Sky[] = [...data.skies].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
 export const tags: SkyTag[] = data.tags;
+export const epochs: Epoch[] = data.epochs;
+
+export const displayId = (s: Sky) => `SKY-${s.epoch}-${String(s.epochSeq).padStart(4, '0')}`;
+export const epochLabel = (e: Epoch) => `EPOCH ${e.code.slice(2)}${e.year ? ` · ${e.year}` : ''}`;
+
+/**
+ * Collections, from the real data. This page is built from what is on GitHub, so an
+ * epoch with at least one sky here is in orbit; an empty one awaits first light.
+ */
+export function collections() {
+  return epochs.map((e) => {
+    const count = skies.filter((s) => s.epoch === e.code).length;
+    return { ...e, label: epochLabel(e), count, inOrbit: count > 0 };
+  });
+}
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const assetUrl = (path: string) => `${base}/${path.replace(/^\//, '')}`;

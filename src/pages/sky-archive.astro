@@ -6,16 +6,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SkyViewer from '../components/sky/SkyViewer.astro';
 import WonderStar from '../components/cosmos/WonderStar.astro';
-import { skies, usedTags, timeline, stats, formatDate, monthKey, assetUrl, tagLabel } from '../lib/skies';
+import { skies, epochs, usedTags, timeline, stats, formatDate, monthKey, assetUrl, tagLabel, collections, displayId } from '../lib/skies';
 
 const s = stats();
 const tl = timeline();
 const tagList = usedTags();
 const isEmpty = skies.length === 0;
+const cols = collections();
 
 // slim copy of the data for the client script
 const clientData = skies.map((sky) => ({
   id: sky.id,
+  displayId: displayId(sky),
   image: assetUrl(sky.image),
   width: sky.width,
   height: sky.height,
@@ -32,6 +34,7 @@ const clientData = skies.map((sky) => ({
 
 const statItems = [
   { label: 'skies archived', value: String(s.total).padStart(2, '0') },
+  { label: 'epochs', value: String(epochs.length).padStart(2, '0') }, // every public epoch, incl. awaiting first light
   { label: 'moods', value: String(s.tags).padStart(2, '0') },
   { label: 'months of sky', value: String(s.months).padStart(2, '0') },
   { label: 'first light', value: s.first ? formatDate(s.first) : '—' },
@@ -63,31 +66,58 @@ const statItems = [
     <WonderStar style="top: 18%; left: 92%;" delay={1.7} />
   </section>
 
-  {
-    isEmpty ? (
+  {!isEmpty && (
+    <>
+  {/* ───────── a sky for today ───────── */}
+  <section class="today container" data-reveal aria-labelledby="today-title">
+    <div class="today__text">
+      <p class="label">// daily transmission</p>
+      <h2 id="today-title">a sky for today.</h2>
+      <p class="today__phrase poetic">somewhere, sometime, i looked up.</p>
+      <p class="today__when label" data-today-when />
+    </div>
+    <button type="button" class="today__frame" data-today hidden aria-label="open today's sky">
+      <img data-today-img alt="today's sky" decoding="async" />
+    </button>
+    <noscript>
+      <p class="today__noscript">turn on javascript to see today's sky.</p>
+    </noscript>
+  </section>
+
+    </>
+  )}
+
+  {isEmpty && (
       <section class="empty container" aria-label="empty archive">
         <p class="label">// awaiting first light</p>
         <p class="empty__text poetic">the sky archive is still waiting for its first sky.</p>
         <p class="empty__sub">come back soon. somewhere, someone is looking up.</p>
       </section>
-    ) : (
-      <>
-        {/* ───────── a sky for today ───────── */}
-        <section class="today container" data-reveal aria-labelledby="today-title">
-          <div class="today__text">
-            <p class="label">// daily transmission</p>
-            <h2 id="today-title">a sky for today.</h2>
-            <p class="today__phrase poetic">somewhere, sometime, i looked up.</p>
-            <p class="today__when label" data-today-when />
-          </div>
-          <button type="button" class="today__frame" data-today hidden aria-label="open today's sky">
-            <img data-today-img alt="today's sky" decoding="async" />
-          </button>
-          <noscript>
-            <p class="today__noscript">turn on javascript to see today's sky.</p>
-          </noscript>
-        </section>
+  )}
 
+  {/* ───────── collections ───────── */}
+  <section class="collections container" data-reveal aria-labelledby="collections-title">
+    <p class="label">// collections</p>
+    <h2 id="collections-title">a thousand ways to look up.</h2>
+    <ul class="epochs" role="list">
+      {cols.map((c) => (
+        <li>
+          <button type="button" class="epoch" data-filter-epoch={c.code} data-label={c.label.toLowerCase()} aria-pressed="false" disabled={c.count === 0}>
+            <span class="label epoch__label">// {c.label}</span>
+            <span class="epoch__title">{c.title}</span>
+            {c.description && <span class="epoch__desc poetic">{c.description}</span>}
+            <span class="epoch__foot">
+              <span class={`epoch__status ${c.inOrbit ? 'is-orbit' : ''}`}>{c.inOrbit ? '● in orbit' : '◌ awaiting first light'}</span>
+              <span class="epoch__n">{String(c.count).padStart(2, '0')} {c.count === 1 ? 'sky' : 'skies'}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {!isEmpty && (
+    <>
         {/* ───────── archive ───────── */}
         <section class="archive container" aria-labelledby="archive-title">
           <div class="archive__head">
@@ -100,13 +130,20 @@ const statItems = [
             </button>
           </div>
 
+          <p class="epoch-active" data-epoch-active hidden>
+            <span class="label">viewing</span>
+            <button type="button" class="chip is-active" data-clear-epoch aria-label="clear epoch filter, view all epochs">
+              <span data-epoch-active-label></span> <span aria-hidden="true">×</span>
+            </button>
+          </p>
+
           <div class="filters" role="group" aria-label="filter by mood">
             <button type="button" class="chip is-active" data-filter-tag="" aria-pressed="true">
-              all <span class="chip__n">{skies.length}</span>
+              all <span class="chip__n" data-count>{skies.length}</span>
             </button>
             {tagList.map((t) => (
               <button type="button" class="chip" data-filter-tag={t.id} data-label={t.label} aria-pressed="false">
-                {t.label} <span class="chip__n">{t.count}</span>
+                {t.label} <span class="chip__n" data-count>{t.count}</span>
               </button>
             ))}
           </div>
@@ -115,8 +152,8 @@ const statItems = [
 
           <ul class="masonry" role="list" data-gallery>
             {skies.map((sky, i) => (
-              <li class="tile" data-index={i} data-tags={sky.tags.join(' ')} data-month={monthKey(sky) ?? 'undated'}>
-                <button type="button" class="tile__btn" data-open={i} aria-label={`open ${sky.id}${sky.captureDate ? `, ${formatDate(sky.captureDate)}` : ''}`}>
+              <li class="tile" data-index={i} data-epoch={sky.epoch} data-tags={sky.tags.join(' ')} data-month={monthKey(sky) ?? 'undated'}>
+                <button type="button" class="tile__btn" data-open={i} aria-label={`open ${displayId(sky).toLowerCase()}${sky.captureDate ? `, ${formatDate(sky.captureDate)}` : ''}`}>
                   <img
                     src={assetUrl(sky.thumbnail)}
                     width={sky.thumbWidth}
@@ -127,7 +164,7 @@ const statItems = [
                     style={sky.palette[0] ? `background:${sky.palette[0]}` : undefined}
                   />
                   <span class="tile__meta">
-                    <span>{sky.id.toLowerCase()}</span>
+                    <span>{displayId(sky).toLowerCase()}</span>
                     {sky.captureDate && <span>{formatDate(sky.captureDate)}</span>}
                   </span>
                 </button>
@@ -175,9 +212,8 @@ const statItems = [
 
         <script type="application/json" id="sky-data" set:html={JSON.stringify(clientData)} />
         <SkyViewer />
-      </>
-    )
-  }
+    </>
+  )}
 </BaseLayout>
 
 <script>
@@ -218,7 +254,7 @@ const statItems = [
 
   .stats {
     display: grid;
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(6, auto);
     gap: var(--space-4) var(--space-7);
     margin: var(--space-6) 0 0;
     padding-top: var(--space-5);
@@ -236,6 +272,109 @@ const statItems = [
     font-family: var(--font-mono);
     font-size: var(--text-lg);
     color: var(--text);
+  }
+
+  /* ───────── collections ───────── */
+  .collections {
+    padding-block: var(--space-8) var(--space-4);
+  }
+
+  .collections h2 {
+    margin-top: var(--space-3);
+    font-size: var(--text-2xl);
+  }
+
+  .epochs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .epoch {
+    display: grid;
+    gap: var(--space-2);
+    width: 100%;
+    height: 100%;
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-base) var(--ease-cosmic),
+      box-shadow var(--dur-base) var(--ease-cosmic),
+      background-color var(--dur-base) var(--ease-cosmic);
+  }
+
+  .epoch:disabled {
+    cursor: default;
+  }
+
+  /* hover = a soft lift only (pointer devices); selected = solid aqua border + tint.
+     Touch screens get no hover style, so a tapped card never looks selected by mistake. */
+  @media (hover: hover) {
+    .epoch:not(:disabled):hover {
+      border-color: color-mix(in oklab, var(--accent) 30%, transparent);
+      box-shadow: 0 14px 40px -22px var(--accent-glow);
+    }
+  }
+
+  .epoch:focus-visible {
+    border-color: color-mix(in oklab, var(--accent) 30%, transparent);
+    box-shadow: 0 14px 40px -22px var(--accent-glow);
+  }
+
+  .epoch.is-active,
+  .epoch.is-active:hover {
+    border-color: var(--accent);
+    background: var(--accent-faint);
+  }
+
+  .epoch__label {
+    text-transform: none; /* official label: EPOCH 00 */
+  }
+
+  .epoch-active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .epoch-active[hidden] {
+    display: none;
+  }
+
+  .epoch__title {
+    font-size: var(--text-lg);
+  }
+
+  .epoch__desc {
+    color: var(--warm);
+  }
+
+  .epoch__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+  }
+
+  .epoch__status.is-orbit {
+    color: var(--accent);
   }
 
   /* ───────── empty ───────── */
@@ -340,7 +479,13 @@ const statItems = [
       box-shadow var(--dur-base) var(--ease-cosmic);
   }
 
-  .random-btn:hover,
+  .random-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  .random-btn:not(:disabled):hover,
   .random-btn:focus-visible {
     background: color-mix(in oklab, var(--accent) 16%, transparent);
     box-shadow: 0 0 28px -4px var(--accent-glow);
@@ -383,6 +528,10 @@ const statItems = [
     color: var(--accent);
     border-color: color-mix(in oklab, var(--accent) 55%, transparent);
     background: var(--accent-faint);
+  }
+
+  .chip[hidden] {
+    display: none;
   }
 
   .chip__n {
@@ -507,9 +656,9 @@ const statItems = [
     list-style: none;
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 1024px) {
     .stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--space-4);
       width: 100%;
     }
@@ -521,6 +670,10 @@ const statItems = [
   }
 
   @media (max-width: 600px) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .masonry {
       columns: 2;
       column-gap: var(--space-3);
