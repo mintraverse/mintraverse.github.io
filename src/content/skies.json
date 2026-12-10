@@ -1,24 +1,19 @@
 {
   "schemaVersion": 2,
-  "nextId": 1,
-  "defaultEpoch": "EP00",
   "epochs": [
     {
       "code": "EP00",
       "title": "before the universe.",
       "description": "echoes of skies from another time.",
-      "year": null,
-      "nextSeq": 1
+      "year": null
     },
     {
       "code": "EP01",
       "title": "a year of looking up.",
       "description": "a little more wonder, every day.",
-      "year": 2027,
-      "nextSeq": 1
+      "year": 2027
     }
   ],
-  "retiredEpochs": {},
   "tags": [
     {
       "id": "golden-hour",
