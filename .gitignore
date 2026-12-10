@@ -5,3 +5,10 @@ dist/
 .env
 .env.*
 npm-debug.log*
+
+# never publish originals or private files
+*.heic
+*.HEIC
+*.heif
+vault/
+mission-control/

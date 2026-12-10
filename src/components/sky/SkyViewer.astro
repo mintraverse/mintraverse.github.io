@@ -1,0 +1,262 @@
+---
+/**
+ * Full-size sky viewer (a native <dialog>). Filled and driven by src/scripts/sky-archive.ts.
+ */
+---
+
+<dialog class="viewer" data-viewer aria-label="sky viewer">
+  <div class="viewer__frame">
+    <button type="button" class="viewer__close" data-viewer-close aria-label="close viewer">esc ✕</button>
+
+    <figure class="viewer__figure">
+      <div class="viewer__stage">
+        <button type="button" class="viewer__nav viewer__nav--prev" data-viewer-prev aria-label="previous sky">←</button>
+        <img class="viewer__img" data-viewer-img alt="" />
+        <button type="button" class="viewer__nav viewer__nav--next" data-viewer-next aria-label="next sky">→</button>
+      </div>
+
+      <figcaption class="viewer__info">
+        <div class="viewer__meta">
+          <p class="label" data-viewer-id></p>
+          <p class="viewer__when" data-viewer-when></p>
+          <ul class="viewer__tags" data-viewer-tags role="list"></ul>
+        </div>
+        <p class="viewer__note poetic" data-viewer-note></p>
+        <div class="viewer__palette">
+          <p class="label">palette · tap to copy</p>
+          <ul class="swatches" data-viewer-palette role="list"></ul>
+        </div>
+        <p class="viewer__count label" data-viewer-count aria-live="polite"></p>
+      </figcaption>
+    </figure>
+  </div>
+</dialog>
+
+<style>
+  .viewer {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: color-mix(in oklab, var(--bg) 94%, transparent);
+    color: var(--text);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .viewer::backdrop {
+    background: color-mix(in oklab, var(--bg) 70%, transparent);
+  }
+
+  .viewer[open] {
+    animation: fade-in 400ms var(--ease-cosmic);
+  }
+
+  .viewer__frame {
+    position: relative;
+    display: grid;
+    height: 100%;
+    padding: clamp(var(--space-4), 3vw, var(--space-7));
+    overflow-y: auto;
+  }
+
+  .viewer__close {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: 2;
+  }
+
+  .viewer__figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: var(--space-6);
+    align-items: center;
+    margin: 0;
+    min-height: 0;
+  }
+
+  .viewer__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: calc(100dvh - 2 * clamp(var(--space-4), 3vw, var(--space-7)));
+    min-height: 0;
+  }
+
+  .viewer__img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.8);
+    transition: opacity var(--dur-base) var(--ease-cosmic);
+  }
+
+  .viewer__img.is-loading {
+    opacity: 0.35;
+  }
+
+  .viewer__close,
+  .viewer__nav {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklab, var(--color-midnight-blue) 70%, transparent);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition:
+      color var(--dur-base) var(--ease-cosmic),
+      border-color var(--dur-base) var(--ease-cosmic);
+  }
+
+  .viewer__close:hover,
+  .viewer__nav:hover,
+  .viewer__close:focus-visible,
+  .viewer__nav:focus-visible {
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 50%, transparent);
+  }
+
+  .viewer__nav {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 1;
+  }
+
+  .viewer__nav--prev {
+    left: var(--space-2);
+  }
+
+  .viewer__nav--next {
+    right: var(--space-2);
+  }
+
+  .viewer__info {
+    display: grid;
+    gap: var(--space-5);
+    align-content: center;
+  }
+
+  .viewer__meta {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .viewer__when {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+  }
+
+  .viewer__when:empty,
+  .viewer__note:empty {
+    display: none;
+  }
+
+  .viewer__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .viewer__tags :global(li) {
+    padding: 2px var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+  }
+
+  .viewer__note {
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    color: var(--warm);
+  }
+
+  .viewer__palette {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .swatches {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .swatches :global(button) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-mono);
+    cursor: pointer;
+  }
+
+  .swatches :global(button:hover),
+  .swatches :global(button:focus-visible) {
+    color: var(--accent);
+  }
+
+  .swatches :global(.chip) {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+
+  @media (max-width: 860px) {
+    .viewer__frame {
+      align-content: start;
+    }
+
+    .viewer__figure {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+      padding-top: var(--space-7);
+    }
+
+    .viewer__stage {
+      height: auto;
+      max-height: 68dvh;
+    }
+
+    .viewer__img {
+      max-height: 68dvh;
+    }
+
+    .viewer__nav {
+      top: auto;
+      bottom: calc(-1 * var(--space-7));
+      translate: none;
+    }
+
+    .viewer__info {
+      padding-top: var(--space-6);
+    }
+
+    .swatches {
+      grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    }
+  }
+</style>

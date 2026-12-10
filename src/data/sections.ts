@@ -43,7 +43,7 @@ export const destinations: Section[] = [
     description: 'Clouds, dusk, moonrise. Skies collected from wherever I happened to look up.',
     signature: 'turning pale into pastel, one sky at a time.',
     glyph: 'sky',
-    status: 'coming-soon',
+    status: 'live',
   },
   {
     slug: 'little-wonders',

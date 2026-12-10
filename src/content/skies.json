@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "nextId": 1,
+  "tags": [
+    {
+      "id": "golden-hour",
+      "label": "golden hour"
+    },
+    {
+      "id": "blue-hour",
+      "label": "blue hour"
+    },
+    {
+      "id": "sunrise",
+      "label": "sunrise"
+    },
+    {
+      "id": "sunset",
+      "label": "sunset"
+    },
+    {
+      "id": "clouds",
+      "label": "clouds"
+    },
+    {
+      "id": "night",
+      "label": "night"
+    },
+    {
+      "id": "moon",
+      "label": "moon"
+    },
+    {
+      "id": "daylight",
+      "label": "daylight"
+    }
+  ],
+  "skies": []
+}

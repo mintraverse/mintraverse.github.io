@@ -1,0 +1,537 @@
+---
+/**
+ * destination 01 · sky archive
+ * Everything on this page comes from src/content/skies.json (managed in Mission Control).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SkyViewer from '../components/sky/SkyViewer.astro';
+import WonderStar from '../components/cosmos/WonderStar.astro';
+import { skies, usedTags, timeline, stats, formatDate, monthKey, assetUrl, tagLabel } from '../lib/skies';
+
+const s = stats();
+const tl = timeline();
+const tagList = usedTags();
+const isEmpty = skies.length === 0;
+
+// slim copy of the data for the client script
+const clientData = skies.map((sky) => ({
+  id: sky.id,
+  image: assetUrl(sky.image),
+  width: sky.width,
+  height: sky.height,
+  date: formatDate(sky.captureDate),
+  time: sky.captureTime,
+  month: monthKey(sky),
+  tags: sky.tags.map((t) => ({ id: t, label: tagLabel(t) })),
+  note: sky.note,
+  palette: sky.palette,
+  random: sky.includeInRandomSky,
+  daily: sky.includeInDailySky,
+}));
+
+const statItems = [
+  { label: 'skies archived', value: String(s.total).padStart(2, '0') },
+  { label: 'moods', value: String(s.tags).padStart(2, '0') },
+  { label: 'months of sky', value: String(s.months).padStart(2, '0') },
+  { label: 'first light', value: s.first ? formatDate(s.first) : '—' },
+  { label: 'latest light', value: s.latest ? formatDate(s.latest) : '—' },
+];
+---
+
+<BaseLayout
+  title="Sky Archive"
+  description="pieces of the sky. a collection of skies from ordinary days, quiet moments, and everywhere in between."
+>
+  <!-- ───────── intro ───────── -->
+  <section class="intro container" aria-labelledby="sky-title">
+    <p class="label intro__label">// destination 01 · sky archive</p>
+    <h1 id="sky-title" class="intro__title">pieces of the sky.</h1>
+    <p class="intro__signature poetic">turning pale into pastel, one sky at a time.</p>
+    <p class="intro__desc">a collection of skies from ordinary days, quiet moments, and everywhere in between.</p>
+
+    <dl class="stats" aria-label="archive statistics">
+      {
+        statItems.map((item) => (
+          <div class="stat">
+            <dt class="label">{item.label}</dt>
+            <dd>{item.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <WonderStar style="top: 18%; left: 92%;" delay={1.7} />
+  </section>
+
+  {
+    isEmpty ? (
+      <section class="empty container" aria-label="empty archive">
+        <p class="label">// awaiting first light</p>
+        <p class="empty__text poetic">the sky archive is still waiting for its first sky.</p>
+        <p class="empty__sub">come back soon. somewhere, someone is looking up.</p>
+      </section>
+    ) : (
+      <>
+        {/* ───────── a sky for today ───────── */}
+        <section class="today container" data-reveal aria-labelledby="today-title">
+          <div class="today__text">
+            <p class="label">// daily transmission</p>
+            <h2 id="today-title">a sky for today.</h2>
+            <p class="today__phrase poetic">somewhere, sometime, i looked up.</p>
+            <p class="today__when label" data-today-when />
+          </div>
+          <button type="button" class="today__frame" data-today hidden aria-label="open today's sky">
+            <img data-today-img alt="today's sky" decoding="async" />
+          </button>
+          <noscript>
+            <p class="today__noscript">turn on javascript to see today's sky.</p>
+          </noscript>
+        </section>
+
+        {/* ───────── archive ───────── */}
+        <section class="archive container" aria-labelledby="archive-title">
+          <div class="archive__head">
+            <div>
+              <p class="label">// the archive</p>
+              <h2 id="archive-title">every sky, so far.</h2>
+            </div>
+            <button type="button" class="random-btn" data-random>
+              <span aria-hidden="true">✦</span> random sky
+            </button>
+          </div>
+
+          <div class="filters" role="group" aria-label="filter by mood">
+            <button type="button" class="chip is-active" data-filter-tag="" aria-pressed="true">
+              all <span class="chip__n">{skies.length}</span>
+            </button>
+            {tagList.map((t) => (
+              <button type="button" class="chip" data-filter-tag={t.id} data-label={t.label} aria-pressed="false">
+                {t.label} <span class="chip__n">{t.count}</span>
+              </button>
+            ))}
+          </div>
+
+          <p class="filter-status label" data-filter-status aria-live="polite" />
+
+          <ul class="masonry" role="list" data-gallery>
+            {skies.map((sky, i) => (
+              <li class="tile" data-index={i} data-tags={sky.tags.join(' ')} data-month={monthKey(sky) ?? 'undated'}>
+                <button type="button" class="tile__btn" data-open={i} aria-label={`open ${sky.id}${sky.captureDate ? `, ${formatDate(sky.captureDate)}` : ''}`}>
+                  <img
+                    src={assetUrl(sky.thumbnail)}
+                    width={sky.thumbWidth}
+                    height={sky.thumbHeight}
+                    alt=""
+                    loading={i < 6 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    style={sky.palette[0] ? `background:${sky.palette[0]}` : undefined}
+                  />
+                  <span class="tile__meta">
+                    <span>{sky.id.toLowerCase()}</span>
+                    {sky.captureDate && <span>{formatDate(sky.captureDate)}</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p class="no-match poetic" data-no-match hidden>no skies here yet.</p>
+        </section>
+
+        {/* ───────── timeline ───────── */}
+        <section class="timeline container" data-reveal aria-labelledby="timeline-title">
+          <p class="label">// timeline</p>
+          <h2 id="timeline-title">when i looked up.</h2>
+          <div class="timeline__years">
+            {tl.years.map((y) => (
+              <div class="year">
+                <p class="year__n">{y.year}</p>
+                <ul class="months" role="list">
+                  {y.months.map((m) => (
+                    <li>
+                      <button type="button" class="month" data-filter-month={m.key} data-label={`${m.month} ${y.year}`} aria-pressed="false">
+                        <span>{m.month}</span>
+                        <span class="chip__n">{m.count}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {tl.undated > 0 && (
+              <div class="year">
+                <p class="year__n">—</p>
+                <ul class="months" role="list">
+                  <li>
+                    <button type="button" class="month" data-filter-month="undated" data-label="undated" aria-pressed="false">
+                      <span>undated</span>
+                      <span class="chip__n">{tl.undated}</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <script type="application/json" id="sky-data" set:html={JSON.stringify(clientData)} />
+        <SkyViewer />
+      </>
+    )
+  }
+</BaseLayout>
+
+<script>
+  import { initSkyArchive } from '../scripts/sky-archive';
+  initSkyArchive();
+</script>
+
+<style>
+  /* ───────── intro ───────── */
+  .intro {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    padding-top: calc(var(--space-10) + var(--space-4));
+    padding-bottom: var(--space-8);
+  }
+
+  .intro__title {
+    font-size: var(--text-display);
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    animation: rise-in var(--dur-reveal) var(--ease-cosmic) both;
+  }
+
+  .intro__signature {
+    font-size: var(--text-xl);
+    color: var(--warm);
+    opacity: 0.9;
+    animation: rise-in var(--dur-reveal) 200ms var(--ease-cosmic) both;
+  }
+
+  .intro__desc {
+    max-width: 40ch;
+    color: var(--text-secondary);
+    animation: rise-in var(--dur-reveal) 350ms var(--ease-cosmic) both;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: var(--space-4) var(--space-7);
+    margin: var(--space-6) 0 0;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+    animation: fade-in var(--dur-reveal) 500ms var(--ease-cosmic) both;
+  }
+
+  .stat {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .stat dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    color: var(--text);
+  }
+
+  /* ───────── empty ───────── */
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-9);
+    text-align: center;
+  }
+
+  .empty__text {
+    font-size: var(--text-2xl);
+    color: var(--warm);
+  }
+
+  .empty__sub {
+    color: var(--text-secondary);
+  }
+
+  /* ───────── today ───────── */
+  .today {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1fr) 2fr;
+    gap: var(--space-7);
+    align-items: center;
+    padding-block: var(--space-8);
+  }
+
+  .today h2,
+  .archive h2,
+  .timeline h2 {
+    margin-top: var(--space-3);
+    font-size: var(--text-2xl);
+  }
+
+  .today__phrase {
+    margin-top: var(--space-3);
+    font-size: var(--text-lg);
+    color: var(--warm);
+  }
+
+  .today__when {
+    margin-top: var(--space-5);
+  }
+
+  .today__frame {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--surface);
+    cursor: zoom-in;
+    transition:
+      border-color var(--dur-base) var(--ease-cosmic),
+      box-shadow var(--dur-base) var(--ease-cosmic);
+  }
+
+  .today__frame img {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: cover;
+  }
+
+  .today__frame:hover,
+  .today__frame:focus-visible {
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+    box-shadow: 0 18px 60px -28px var(--accent-glow);
+  }
+
+  /* ───────── archive ───────── */
+  .archive {
+    padding-block: var(--space-8) var(--space-6);
+  }
+
+  .archive__head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-5);
+  }
+
+  .random-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
+    border-radius: var(--radius-pill);
+    background: var(--accent-faint);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-mono);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-base) var(--ease-cosmic),
+      box-shadow var(--dur-base) var(--ease-cosmic);
+  }
+
+  .random-btn:hover,
+  .random-btn:focus-visible {
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+    box-shadow: 0 0 28px -4px var(--accent-glow);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .chip,
+  .month {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-cosmic),
+      border-color var(--dur-fast) var(--ease-cosmic),
+      background-color var(--dur-fast) var(--ease-cosmic);
+  }
+
+  .chip:hover,
+  .month:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .chip.is-active,
+  .month.is-active {
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+    background: var(--accent-faint);
+  }
+
+  .chip__n {
+    color: var(--text-muted);
+  }
+
+  .filter-status {
+    min-height: 1.5em;
+    margin: var(--space-4) 0 var(--space-3);
+  }
+
+  /* masonry: CSS columns keep every photo at its own aspect ratio */
+  .masonry {
+    columns: 3 18rem;
+    column-gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tile {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
+  }
+
+  .tile[hidden] {
+    display: none;
+  }
+
+  .tile__btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface);
+    cursor: zoom-in;
+    transition:
+      border-color var(--dur-base) var(--ease-cosmic),
+      box-shadow var(--dur-base) var(--ease-cosmic),
+      transform var(--dur-base) var(--ease-cosmic);
+  }
+
+  .tile__btn img {
+    width: 100%;
+    height: auto;
+  }
+
+  .tile__meta {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-5) var(--space-3) var(--space-2);
+    background: linear-gradient(to top, rgb(9 13 26 / 0.75), transparent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--text);
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-cosmic);
+  }
+
+  .tile__btn:hover,
+  .tile__btn:focus-visible {
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+    box-shadow: 0 14px 40px -22px var(--accent-glow);
+    transform: translateY(-2px);
+  }
+
+  .tile__btn:hover .tile__meta,
+  .tile__btn:focus-visible .tile__meta {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .tile__meta {
+      opacity: 1;
+    }
+  }
+
+  .no-match {
+    padding-block: var(--space-7);
+    text-align: center;
+    font-size: var(--text-xl);
+    color: var(--warm);
+  }
+
+  /* ───────── timeline ───────── */
+  .timeline {
+    padding-block: var(--space-8) var(--space-4);
+  }
+
+  .timeline__years {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .year {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+
+  .year__n {
+    font-family: var(--font-mono);
+    color: var(--text);
+  }
+
+  .months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 860px) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+      width: 100%;
+    }
+
+    .today {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .masonry {
+      columns: 2;
+      column-gap: var(--space-3);
+    }
+
+    .tile {
+      margin-bottom: var(--space-3);
+    }
+
+    .year {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+  }
+</style>
