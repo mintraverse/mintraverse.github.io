@@ -16,10 +16,13 @@ interface ClientSky {
   palette: string[];
   random: boolean;
   daily: boolean;
+  added: string;
 }
 
 /** One timezone for everyone, so every visitor on the same day sees the same sky. */
 const DAILY_TIMEZONE = 'Asia/Bangkok';
+/** Bangkok has no daylight saving, so midnight there is always +07:00. */
+const DAILY_UTC_OFFSET = '+07:00';
 
 /** Small, stable string hash (FNV-1a). */
 function hash(str: string) {
@@ -236,10 +239,13 @@ export function initSkyArchive() {
   });
 
   /* ───────── a sky for today ───────── */
-  const dailyPool = skies
-    .map((s, i) => ({ s, i }))
-    .filter(({ s }) => s.daily)
-    .sort((a, b) => a.s.id.localeCompare(b.s.id)); // stable order, independent of display sort
+  // Only skies added before today began count, so adding a new sky mid-day doesn't change today's pick.
+  // (The very first day of the archive falls back to every eligible sky.)
+  const key = todayKey();
+  const dayStart = Date.parse(`${key}T00:00:00${DAILY_UTC_OFFSET}`);
+  const eligible = skies.map((s, i) => ({ s, i })).filter(({ s }) => s.daily);
+  const settled = eligible.filter(({ s }) => Date.parse(s.added) < dayStart);
+  const dailyPool = (settled.length ? settled : eligible).sort((a, b) => a.s.id.localeCompare(b.s.id)); // stable id order
   const todayBtn = document.querySelector<HTMLButtonElement>('[data-today]');
   const todayImg = document.querySelector<HTMLImageElement>('[data-today-img]');
   const todayWhen = document.querySelector<HTMLElement>('[data-today-when]');
@@ -248,7 +254,6 @@ export function initSkyArchive() {
   if (!dailyPool.length) {
     if (todaySection) todaySection.hidden = true;
   } else if (todayBtn && todayImg) {
-    const key = todayKey();
     const chosen = dailyPool[hash(key) % dailyPool.length];
     todayImg.src = chosen.s.image;
     todayImg.width = chosen.s.width;
