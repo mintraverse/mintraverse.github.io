@@ -69,7 +69,7 @@ const statItems = [
   {!isEmpty && (
     <>
   {/* ───────── a sky for today ───────── */}
-  <section class="today container" data-reveal aria-labelledby="today-title">
+  <section class="today container" data-reveal data-protect-images aria-labelledby="today-title">
     <div class="today__text">
       <p class="label">// daily transmission</p>
       <h2 id="today-title">a sky for today.</h2>
@@ -119,7 +119,7 @@ const statItems = [
   {!isEmpty && (
     <>
         {/* ───────── archive ───────── */}
-        <section class="archive container" aria-labelledby="archive-title">
+        <section class="archive container" data-protect-images aria-labelledby="archive-title">
           <div class="archive__head">
             <div>
               <p class="label">// the archive</p>

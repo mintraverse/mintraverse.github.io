@@ -60,6 +60,20 @@ canvas {
   max-width: 100%;
 }
 
+/* published photos: no iOS long-press save callout, no native drag (see src/scripts/image-protection.ts) */
+[data-protect-images] img,
+img[data-protect] {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* the frame around a photo that ignores the pointer (little wonders): no iOS callout either */
+[data-protect-images] :has(> img) {
+  -webkit-touch-callout: none;
+}
+
 :focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);

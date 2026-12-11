@@ -74,6 +74,11 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
     <LittleWonders />
 
     <script>
+      import { installImageProtection } from '../scripts/image-protection';
+      installImageProtection();
+    </script>
+
+    <script>
       // gentle scroll-triggered reveals
       const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
       if ('IntersectionObserver' in window) {
