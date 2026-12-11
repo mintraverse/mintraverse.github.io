@@ -1,0 +1,688 @@
+---
+/**
+ * Destination Deck: the six destinations as a 3D deck you drift through.
+ * Swipe / drag / trackpad / arrow keys move it; clicking a side card brings it to the
+ * centre; clicking the centre card goes there. Loops forever, never moves by itself.
+ * Driven by data/sections.ts, like the old card grid.
+ */
+import type { Section, GlyphName } from '../../data/sections';
+import Glyph from './Glyph.astro';
+
+interface Props {
+  sections: Section[];
+}
+
+const { sections } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const n = sections.length;
+const pad = (i: number) => String(i).padStart(2, '0');
+
+/* ambient glow per destination, from the brand palette only */
+const glow: Record<GlyphName, string> = {
+  origin: '#85e0d4',
+  sky: '#85e0d4', // aqua splash
+  wonder: '#f0cf7e', // soft gold, as in the little wonders room
+  wave: '#b4a7d6', // cosmic lavender
+  orbit: '#7fa6d9', // aqua × midnight, a deeper blue
+  code: '#9fd3c7', // aqua × stardust
+  moon: '#f2c6b6', // pale peach, very low strength
+};
+
+/* same maths as the script, so the first paint already shows the deck (no layout shift) */
+const offset = (i: number) => (((i % n) + n + n / 2) % n) - n / 2;
+const initialStyle = (i: number) => {
+  const d = offset(i);
+  const a = Math.abs(d);
+  return `--d:${d};--a:${Math.min(a, 3)};--f:${Math.max(0, 1 - a)};z-index:${10 - Math.round(a * 2)};`;
+};
+---
+
+<div class="deck" data-deck style={`--glow:${glow[sections[0].glyph]}`}>
+  <div class="deck__glow" aria-hidden="true"></div>
+
+  <div
+    class="deck__stage"
+    data-stage
+    tabindex="0"
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="destinations. use the left and right arrow keys to explore."
+  >
+    {
+      sections.map((s, i) => (
+        <a
+          class="dcard"
+          href={`${base}/${s.slug}`}
+          data-card
+          data-glow={glow[s.glyph]}
+          data-title={s.title.toLowerCase()}
+          data-line={s.deckLine}
+          draggable="false"
+          tabindex={i === 0 ? 0 : -1}
+          aria-hidden={i === 0 ? undefined : 'true'}
+          aria-label={`destination ${s.index} of ${pad(n)}, ${s.title.toLowerCase()}, ${s.status === 'live' ? 'now in orbit' : 'coming into orbit'}`}
+          style={initialStyle(i)}
+        >
+          <span class="dcard__index">destination {s.index}</span>
+          <span class="dcard__glyph">
+            <Glyph name={s.glyph} size={50} />
+          </span>
+          <span class="dcard__title">{s.title.toLowerCase()}</span>
+          <span class="dcard__kicker">{s.kicker}</span>
+          <span class="dcard__desc">{s.description}</span>
+          <span class:list={['dcard__status', { 'is-soon': s.status !== 'live' }]}>
+            <span class="dot" aria-hidden="true" />
+            {s.status === 'live' ? 'in orbit' : 'coming into orbit'}
+          </span>
+          <span class="dcard__foot">
+            {s.status === 'live' ? 'explore destination' : 'peek inside'} <span aria-hidden="true">↗</span>
+          </span>
+        </a>
+      ))
+    }
+  </div>
+
+  <p class="deck__caption poetic" data-caption aria-hidden="true">{sections[0].deckLine}</p>
+
+  <div class="deck__nav">
+    <div class="deck__dots" role="group" aria-label="choose a destination">
+      {
+        sections.map((s, i) => (
+          <button
+            type="button"
+            class="deck__dot"
+            data-dot={i}
+            aria-label={`go to ${s.title.toLowerCase()}`}
+            aria-current={i === 0 ? 'true' : undefined}
+          />
+        ))
+      }
+    </div>
+    <p class="deck__count" aria-hidden="true"><span data-count>01</span> / {pad(n)}</p>
+    <p class="deck__hint" aria-hidden="true">← drift to explore →</p>
+    <p class="deck__signature poetic">choose your next orbit.</p>
+    <p class="visually-hidden" aria-live="polite" data-live></p>
+  </div>
+</div>
+
+<script>
+  const deck = document.querySelector<HTMLElement>('[data-deck]');
+  if (deck) {
+    const stage = deck.querySelector<HTMLElement>('[data-stage]')!;
+    const cards = [...deck.querySelectorAll<HTMLAnchorElement>('[data-card]')];
+    const dots = [...deck.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const caption = deck.querySelector<HTMLElement>('[data-caption]')!;
+    const count = deck.querySelector<HTMLElement>('[data-count]')!;
+    const live = deck.querySelector<HTMLElement>('[data-live]')!;
+    const n = cards.length;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mod = (x: number) => ((x % n) + n) % n;
+
+    let pos = 0; // where the deck is now (float, unbounded)
+    let target = 0; // where it is heading (integer, unbounded)
+    let active = 0;
+    let raf = 0;
+
+    /** px between neighbouring cards, read from CSS so it follows the breakpoints */
+    const spacing = () => parseFloat(getComputedStyle(deck).getPropertyValue('--spacing')) * cards[0].offsetWidth || 200;
+
+    function paint() {
+      cards.forEach((card, i) => {
+        const d = mod(i - pos + n / 2) - n / 2; // shortest way round, in [-n/2, n/2)
+        const a = Math.abs(d);
+        card.style.setProperty('--d', d.toFixed(4));
+        card.style.setProperty('--a', Math.min(a, 3).toFixed(4));
+        card.style.setProperty('--f', Math.max(0, 1 - a).toFixed(4));
+        card.style.zIndex = String(10 - Math.round(a * 2));
+      });
+    }
+
+    function setActive(i: number, announce = true) {
+      if (i === active) return;
+      const hadFocus = cards.includes(document.activeElement as HTMLAnchorElement);
+      active = i;
+      cards.forEach((c, k) => {
+        c.tabIndex = k === i ? 0 : -1;
+        if (k === i) c.removeAttribute('aria-hidden');
+        else c.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+      count.textContent = String(i + 1).padStart(2, '0');
+      deck.style.setProperty('--glow', cards[i].dataset.glow!);
+      caption.classList.add('is-out');
+      window.setTimeout(() => {
+        caption.textContent = cards[i].dataset.line ?? '';
+        caption.classList.remove('is-out');
+      }, reduced.matches ? 0 : 220);
+      if (announce) live.textContent = `${cards[i].dataset.title}, ${i + 1} of ${n}`;
+      if (hadFocus) cards[i].focus({ preventScroll: true });
+    }
+
+    /* gentle ease toward the target: exponential, never overshoots (no bounce) */
+    function tick() {
+      const diff = target - pos;
+      if (reduced.matches || Math.abs(diff) < 0.0008) {
+        pos = target;
+        paint();
+        raf = 0;
+        return;
+      }
+      pos += diff * 0.17;
+      paint();
+      raf = requestAnimationFrame(tick);
+    }
+    const run = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    function go(to: number) {
+      target = to;
+      setActive(mod(to));
+      run();
+    }
+    /** to card i along the shortest way round */
+    function goToIndex(i: number) {
+      const cur = Math.round(target);
+      let delta = mod(i - cur);
+      if (delta > n / 2) delta -= n;
+      go(cur + delta);
+    }
+
+    /* ── pointer: drag / swipe (vertical scroll stays native via touch-action: pan-y) ── */
+    let start: { x: number; y: number; pos: number; id: number } | null = null;
+    let dragging = false;
+    let moved = false;
+    let samples: { x: number; t: number }[] = [];
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      start = { x: e.clientX, y: e.clientY, pos, id: e.pointerId };
+      dragging = false;
+      moved = false;
+      samples = [{ x: e.clientX, t: e.timeStamp }];
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (!dragging) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          start = null; // a vertical scroll: let the page have it
+          return;
+        }
+        dragging = moved = true;
+        try {
+          stage.setPointerCapture(e.pointerId); // keep the drag even if the pointer leaves the deck
+        } catch {
+          /* pointer already gone: the drag still works inside the deck */
+        }
+        stage.classList.add('is-dragging');
+        cancelAnimationFrame(raf);
+        raf = 0;
+        start.pos = pos;
+        start.x = e.clientX;
+      }
+      pos = start.pos - (e.clientX - start.x) / spacing();
+      target = pos;
+      paint();
+      const near = mod(Math.round(pos));
+      if (near !== active) setActive(near, false);
+      samples.push({ x: e.clientX, t: e.timeStamp });
+      if (samples.length > 6) samples.shift();
+    });
+
+    const release = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const start0 = start.pos;
+      start = null;
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove('is-dragging');
+      const first = samples[0];
+      const last = samples[samples.length - 1];
+      const v = last.t > first.t ? (last.x - first.x) / (last.t - first.t) : 0; // px per ms
+      const fling = Math.max(-1, Math.min(1, (-v * 160) / spacing())); // at most one extra card
+      let to = Math.round(pos + fling);
+      // a quick flick always moves on, even if it was short
+      if (to === Math.round(start0) && Math.abs(v) > 0.3) to = Math.round(start0) - Math.sign(v);
+      go(to);
+      live.textContent = `${cards[active].dataset.title}, ${active + 1} of ${n}`;
+    };
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+
+    /* a drag never counts as a click; a side card comes to the centre instead of opening */
+    stage.addEventListener(
+      'click',
+      (e) => {
+        const card = (e.target as Element).closest<HTMLAnchorElement>('[data-card]');
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+          moved = false;
+          return;
+        }
+        if (!card) return;
+        const i = cards.indexOf(card);
+        if (i !== active || Math.abs(target - pos) > 0.3) {
+          e.preventDefault();
+          goToIndex(i);
+        }
+      },
+      true,
+    );
+
+    /* ── trackpad horizontal swipe: one card per gesture ── */
+    // macOS keeps sending fading "momentum" events after a swipe. they are ignored, but a
+    // new swipe (the deltas suddenly grow again) is caught at once instead of waiting them out.
+    let wheelAcc = 0;
+    let wheelLock = false;
+    let wheelLockAt = 0;
+    let lastAbs = 0;
+    let wheelTimer = 0;
+    stage.addEventListener(
+      'wheel',
+      (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical: page scroll
+        e.preventDefault();
+        const abs = Math.abs(e.deltaX);
+        window.clearTimeout(wheelTimer);
+        wheelTimer = window.setTimeout(() => {
+          wheelAcc = 0;
+          wheelLock = false;
+          lastAbs = 0;
+        }, 120);
+        if (wheelLock && e.timeStamp - wheelLockAt > 160 && abs > 6 && abs > lastAbs * 1.6) {
+          wheelLock = false; // a fresh swipe on top of the old momentum
+          wheelAcc = 0;
+        }
+        lastAbs = abs;
+        if (wheelLock) return;
+        wheelAcc += e.deltaX;
+        if (Math.abs(wheelAcc) > 28) {
+          go(Math.round(target) + Math.sign(wheelAcc));
+          wheelLock = true;
+          wheelLockAt = e.timeStamp;
+        }
+      },
+      { passive: false },
+    );
+
+    /* ── keyboard ── */
+    deck.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (!(e.target as Element).closest('[data-stage], .deck__dots')) return;
+      e.preventDefault();
+      go(Math.round(target) + (e.key === 'ArrowRight' ? 1 : -1));
+      if ((e.target as Element).closest('.deck__dots')) dots[active].focus();
+    });
+
+    dots.forEach((d, i) => d.addEventListener('click', () => goToIndex(i)));
+    window.addEventListener('resize', paint, { passive: true });
+    paint();
+  }
+</script>
+
+<style>
+  @property --glow {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #85e0d4;
+  }
+
+  .deck {
+    --card-w: clamp(15.5rem, 64vw, 19rem);
+    --spacing: 0.62; /* × card width between neighbours */
+    --ratio: 1.32; /* card height ÷ width */
+    position: relative;
+    display: grid;
+    justify-items: center;
+    transition: --glow 1.4s var(--ease-drift);
+  }
+
+  /* soft light behind the centre card, crossfading with the destination */
+  .deck__glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(46rem, 120vw);
+    aspect-ratio: 1.4;
+    translate: -50% -62%;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--glow) 16%, transparent),
+      color-mix(in oklab, var(--glow) 6%, transparent) 55%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .deck__stage {
+    position: relative;
+    width: 100%;
+    height: calc(var(--card-w) * var(--ratio) + 2.5rem);
+    perspective: 1300px;
+    perspective-origin: 50% 45%;
+    overflow-x: clip; /* sideways only, so card shadows can still fade out above and below */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+    cursor: grab;
+  }
+
+  .deck__stage.is-dragging {
+    cursor: grabbing;
+  }
+
+  .deck__stage:focus-visible {
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+
+  /* ── a card: placed entirely from --d (offset from centre), --a (|d|), --f (focus 0–1) ── */
+  .dcard {
+    position: absolute;
+    top: var(--space-4);
+    left: 50%;
+    width: var(--card-w);
+    height: calc(var(--card-w) * var(--ratio));
+    margin-left: calc(var(--card-w) / -2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    text-align: center;
+    border: 1px solid
+      color-mix(in oklab, var(--accent) calc(var(--f) * 62%), var(--border-strong));
+    border-radius: var(--radius-lg);
+    background: linear-gradient(
+      180deg,
+      var(--color-midnight-blue),
+      color-mix(in oklab, var(--color-midnight-blue) 82%, var(--bg))
+    );
+    box-shadow:
+      0 30px 70px -30px rgb(0 0 0 / 0.7),
+      0 0 50px -18px color-mix(in oklab, var(--glow) calc(var(--f) * 40%), transparent);
+    color: var(--text);
+    text-decoration: none;
+    transform: translateX(calc(var(--d) * var(--card-w) * var(--spacing)))
+      translateZ(calc(var(--a) * -150px)) rotateY(calc(var(--d) * -24deg))
+      scale(calc(1 - min(var(--a), 1) * 0.16 - max(var(--a) - 1, 0) * 0.06));
+    opacity: calc(1 - min(var(--a), 1) * 0.08 - max(var(--a) - 1, 0) * 0.62);
+    -webkit-user-drag: none;
+    will-change: transform, opacity;
+  }
+
+  /* side cards: dimmer, quieter */
+  .dcard::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: var(--bg);
+    opacity: calc(min(var(--a), 1) * 0.32 + max(var(--a) - 1, 0) * 0.2);
+    pointer-events: none;
+  }
+
+  .dcard:focus-visible {
+    outline: none;
+    box-shadow:
+      var(--focus-ring),
+      0 0 50px -18px color-mix(in oklab, var(--glow) 40%, transparent);
+  }
+
+  .dcard__index {
+    font-family: var(--font-mono);
+    font-size: calc(var(--text-xs) * 0.92);
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+  }
+
+  .dcard__glyph {
+    display: grid;
+    place-items: center;
+    width: 5.6rem;
+    aspect-ratio: 1;
+    margin-block: var(--space-2) var(--space-1);
+    border-radius: 50%;
+    position: relative;
+    border: 1px solid color-mix(in oklab, var(--accent-soft) 17%, transparent);
+    color: color-mix(in oklab, var(--accent) calc(var(--f) * 100%), var(--accent-soft));
+  }
+
+  /* soft halo instead of a solid outer ring: lavender at rest, a touch of aqua when in focus */
+  .dcard__glyph::before {
+    content: '';
+    position: absolute;
+    inset: -1.1rem;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, color-mix(in oklab, var(--accent) calc(var(--f) * 100%), var(--accent-soft)) 11%, transparent) 55%,
+      color-mix(in oklab, color-mix(in oklab, var(--accent) calc(var(--f) * 100%), var(--accent-soft)) 4%, transparent) 78%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  /* the symbol itself glows faintly only in the centre card */
+  .dcard__glyph :global(svg) {
+    filter: drop-shadow(0 0 calc(var(--f) * 5px) color-mix(in oklab, var(--accent) calc(var(--f) * 55%), transparent));
+  }
+
+  .dcard__title {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: var(--leading-tight);
+  }
+
+  .dcard__kicker {
+    margin-top: calc(var(--space-2) * -1);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+  }
+
+  .dcard__desc {
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 26ch;
+  }
+
+  .dcard__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 1.25rem; /* same status area on every card */
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: calc(var(--text-xs) * 0.9);
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-distant-stars); /* status stays quiet; the action below is the aqua one */
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  .is-soon .dot {
+    background: transparent;
+    border: 1px solid var(--accent-soft);
+    box-shadow: none;
+  }
+
+  .dcard__foot {
+    align-self: stretch;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: color-mix(in oklab, var(--accent) calc(var(--f) * 100%), var(--text-muted));
+  }
+
+  /* ── below the deck ── */
+  .deck__caption {
+    min-height: 1.4em; /* one line reserved, so the deck never jumps */
+    margin-top: var(--space-2);
+    line-height: 1.4;
+    padding-inline: var(--space-4);
+    font-size: var(--text-lg);
+    color: var(--warm);
+    text-align: center;
+    transition: opacity 380ms var(--ease-drift);
+  }
+
+  .deck__caption.is-out {
+    opacity: 0;
+  }
+
+  .deck__nav {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    margin-top: 1.15rem;
+    text-align: center;
+  }
+
+  .deck__dots {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .deck__dot {
+    position: relative;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    cursor: pointer;
+  }
+
+  /* constellation: a small muted point, or a lit four-point star. both layers always exist,
+     so every state takes the same space and nothing moves */
+  .deck__dot::before,
+  .deck__dot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    transition:
+      opacity 600ms var(--ease-drift),
+      scale 600ms var(--ease-drift),
+      background-color var(--dur-base) var(--ease-cosmic);
+  }
+
+  .deck__dot::before {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--color-distant-stars) 55%, transparent);
+  }
+
+  .deck__dot::after {
+    content: '✦';
+    font-size: 15px;
+    line-height: 1;
+    color: var(--accent);
+    text-shadow:
+      0 0 6px var(--accent-glow),
+      0 0 14px var(--accent-glow);
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  .deck__dot:hover::before {
+    background: var(--text-muted);
+  }
+
+  .deck__dot[aria-current='true']::before {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  .deck__dot[aria-current='true']::after {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .deck__dot:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .deck__count {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+  }
+
+  .deck__hint {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--accent);
+    opacity: 0.85;
+  }
+
+  .deck__signature {
+    margin-top: var(--space-3);
+    font-size: calc(var(--text-lg) * 0.83);
+    color: var(--color-distant-stars);
+  }
+
+  @media (min-width: 900px) {
+    .deck {
+      --spacing: 0.78;
+    }
+  }
+
+  /* phones: a taller card so the whole description fits, smaller ring */
+  @media (max-width: 600px) {
+    .deck {
+      --ratio: 1.56;
+    }
+
+    /* let the side cards peek in from the screen edges */
+    .deck__stage {
+      width: calc(100% + 2 * var(--page-gutter));
+      margin-inline: calc(var(--page-gutter) * -1);
+    }
+
+    .dcard {
+      padding-inline: var(--space-4);
+    }
+
+    .dcard__glyph {
+      width: 4.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .deck,
+    .deck__caption,
+    .deck__dot::before,
+    .deck__dot::after {
+      transition: none;
+    }
+  }
+</style>

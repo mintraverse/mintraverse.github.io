@@ -20,12 +20,15 @@ export interface Section {
   description: string;
   /** optional signature phrase, lowercase, shown in the poetic face */
   signature?: string;
+  /** poetic line under the destination deck on origin */
+  deckLine: string;
   glyph: GlyphName;
   status: SectionStatus;
 }
 
 export const origin: Section = {
   slug: '',
+  deckLine: 'where it all begins.',
   index: '01',
   title: 'Origin',
   kicker: 'where it all begins',
@@ -37,6 +40,7 @@ export const origin: Section = {
 export const destinations: Section[] = [
   {
     slug: 'sky-archive',
+    deckLine: 'turning pale into pastel, one sky at a time.',
     index: '01',
     title: 'Sky Archive',
     kicker: 'photographs of the sky',
@@ -47,6 +51,7 @@ export const destinations: Section[] = [
   },
   {
     slug: 'little-wonders',
+    deckLine: 'the extraordinary in the ordinary.',
     index: '02',
     title: 'Little Wonders',
     kicker: 'tiny joys',
@@ -57,15 +62,17 @@ export const destinations: Section[] = [
   },
   {
     slug: 'soundwaves',
+    deckLine: 'some feelings travel better through sound.',
     index: '03',
     title: 'Soundwaves',
-    kicker: 'music & piano',
-    description: 'Songs I keep coming back to, and the ones I am learning to play.',
+    kicker: 'music & memories',
+    description: 'Songs I keep coming back to, live music, and the moments in between.',
     glyph: 'wave',
     status: 'coming-soon',
   },
   {
     slug: 'the-observatory',
+    deckLine: 'the more we know, the more we wonder.',
     index: '04',
     title: 'The Observatory',
     kicker: 'astronomy & science',
@@ -75,6 +82,7 @@ export const destinations: Section[] = [
   },
   {
     slug: 'the-lab',
+    deckLine: 'built out of curiosity.',
     index: '05',
     title: 'The Lab',
     kicker: 'code & experiments',
@@ -84,6 +92,7 @@ export const destinations: Section[] = [
   },
   {
     slug: 'quiet-corner',
+    deckLine: 'a little corner of the sky.',
     index: '06',
     title: 'Quiet Corner',
     kicker: 'a place to breathe',
