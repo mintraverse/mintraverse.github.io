@@ -12,7 +12,8 @@ import { destinations, type Section } from '../data/sections';
 
 export const getStaticPaths = (() =>
   destinations
-    .filter((s) => s.status === 'coming-soon')
+    // quiet corner already has its own quiet room (src/pages/quiet-corner.astro)
+    .filter((s) => s.status === 'coming-soon' && s.slug !== 'quiet-corner')
     .map((section) => ({ params: { section: section.slug }, props: { section } }))) satisfies GetStaticPaths;
 
 interface Props {

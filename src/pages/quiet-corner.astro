@@ -1,0 +1,298 @@
+---
+/**
+ * destination 06 · quiet corner — "before first light"
+ * A quiet room you can already sit in, before the full destination exists.
+ * Still `coming-soon` on origin. Copy and direction are recorded in MINTRAVERSE.md.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Glyph from '../components/ui/Glyph.astro';
+
+const home = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="Quiet Corner"
+  description="a place to breathe. a little universe to come home to, even in the middle of an ordinary day."
+  immersive
+>
+  <section class="quiet" aria-labelledby="quiet-title">
+    <div class="quiet__ambient" aria-hidden="true"></div>
+    <span class="quiet__twinkle quiet__twinkle--lavender" aria-hidden="true">✦</span>
+    <span class="quiet__twinkle quiet__twinkle--peach" aria-hidden="true">✦</span>
+
+    <div class="quiet__top container">
+      <p class="label">// destination 06 · quiet corner</p>
+    </div>
+
+    <div class="quiet__body">
+      <span class="quiet__moon" aria-hidden="true"><Glyph name="moon" size={58} /></span>
+
+      <p class="quiet__eyebrow">a place to breathe.</p>
+      <h1 id="quiet-title" class="quiet__title poetic">a little universe to come home to.</h1>
+      <p class="quiet__sub">even in the middle of an ordinary day.</p>
+
+      <span class="quiet__pause" aria-hidden="true">✦</span>
+
+      <p class="quiet__label">// a little reminder</p>
+      <p class="quiet__reminder poetic">
+        even in an expanding universe, <span class="nowrap">it’s okay to stay still for a while.</span>
+      </p>
+
+      <p class="quiet__status">still coming into orbit.</p>
+    </div>
+
+    <nav class="quiet__back" aria-label="leave the quiet corner">
+      <a class="ctrl" href={home} aria-label="back to origin"><span aria-hidden="true">←</span> origin</a>
+    </nav>
+  </section>
+</BaseLayout>
+
+<style>
+  /* immersive layout (no footer), but this room may scroll on small screens */
+  :global(html:has(body.is-immersive .quiet)),
+  :global(body.is-immersive:has(.quiet)) {
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .quiet {
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --edge: clamp(1rem, 3vw, 2rem);
+    position: relative;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* a faint aqua / lavender breath of light around the moon and the middle of the room */
+  .quiet__ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 20%, rgb(133 224 212 / 0.07) 0%, transparent 22%),
+      radial-gradient(ellipse 46% 38% at 50% 50%, rgb(180 167 214 / 0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 36% 30% at 14% 64%, rgb(180 167 214 / 0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 34% 28% at 84% 90%, rgb(133 224 212 / 0.035) 0%, transparent 70%);
+    animation: fade-in 2.4s var(--ease-drift) both;
+  }
+
+  /* two still, faint stars, as in the concept */
+  .quiet__twinkle {
+    position: absolute;
+    font-size: 1.1rem;
+    line-height: 1;
+    pointer-events: none;
+    animation: fade-in 3s 1.2s var(--ease-drift) both;
+  }
+
+  .quiet__twinkle--lavender {
+    top: 49%;
+    left: 17%;
+    color: color-mix(in oklab, var(--color-cosmic-lavender) 80%, transparent);
+    text-shadow: 0 0 10px rgb(180 167 214 / 0.45);
+  }
+
+  .quiet__twinkle--peach {
+    top: 24%;
+    right: 15%;
+    color: color-mix(in oklab, var(--warm) 75%, transparent);
+    text-shadow: 0 0 10px rgb(242 198 182 / 0.35);
+  }
+
+  .quiet__top {
+    position: absolute;
+    inset: 0 0 auto 0;
+    padding-top: calc(var(--safe-t) + var(--space-5) + 2.15rem);
+    padding-left: max(var(--page-gutter), var(--safe-l));
+    pointer-events: none;
+  }
+
+  .quiet__top .label {
+    margin: 0;
+  }
+
+  /* ───────── the words, floating in the middle ───────── */
+  .quiet__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--safe-t) + 7rem) var(--page-gutter) calc(var(--safe-b) + 6rem);
+    text-align: center;
+  }
+
+  .quiet__moon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 6.5rem;
+    aspect-ratio: 1;
+    color: var(--accent);
+    animation: fade-in 1.8s 200ms var(--ease-drift) both;
+  }
+
+  /* soft halo, lighter and more diffuse than the destination deck; no ring */
+  .quiet__moon::before {
+    content: '';
+    position: absolute;
+    inset: -1.6rem;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(133 224 212 / 0.1) 30%,
+      rgb(133 224 212 / 0.04) 62%,
+      transparent
+    );
+  }
+
+  .quiet__moon :global(svg) {
+    filter: drop-shadow(0 0 6px rgb(133 224 212 / 0.45));
+  }
+
+  .quiet__eyebrow,
+  .quiet__sub,
+  .quiet__label,
+  .quiet__status {
+    font-family: var(--font-mono);
+    letter-spacing: var(--tracking-mono);
+  }
+
+  .quiet__eyebrow {
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+    color: var(--color-cosmic-lavender);
+    animation: fade-in 1.8s 500ms var(--ease-drift) both;
+  }
+
+  .quiet__title {
+    margin-top: var(--space-4);
+    font-size: clamp(2rem, 1.25rem + 2.6vw, 3.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.005em;
+    color: var(--warm);
+    animation: fade-in 2s 750ms var(--ease-drift) both;
+  }
+
+  .quiet__sub {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-cosmic-lavender);
+    animation: fade-in 2s 1000ms var(--ease-drift) both;
+  }
+
+  /* a small aqua star: a pause between the two thoughts */
+  .quiet__pause {
+    margin-block: clamp(2.25rem, 6vh, 3.5rem);
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--accent);
+    text-shadow:
+      0 0 8px var(--accent-glow),
+      0 0 18px var(--accent-glow);
+    animation: fade-in 2s 1300ms var(--ease-drift) both;
+  }
+
+  .quiet__label {
+    font-size: var(--text-xs);
+    color: var(--color-distant-stars);
+    animation: fade-in 2s 1500ms var(--ease-drift) both;
+  }
+
+  .quiet__reminder {
+    margin-top: var(--space-3);
+    max-width: 24em;
+    font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem);
+    line-height: 1.4;
+    color: var(--color-cosmic-lavender);
+    text-wrap: balance;
+    animation: fade-in 2s 1700ms var(--ease-drift) both;
+  }
+
+  /* two lines on wider screens, one thought per line */
+  .nowrap {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .quiet__status {
+    margin-top: clamp(2.5rem, 7vh, 4rem);
+    font-size: var(--text-xs);
+    color: var(--color-distant-stars);
+    animation: fade-in 2s 2000ms var(--ease-drift) both;
+  }
+
+  /* ───────── back to origin, same as little wonders ───────── */
+  .quiet__back {
+    position: fixed;
+    left: calc(var(--safe-l) + var(--edge));
+    bottom: calc(var(--safe-b) + clamp(0.9rem, 3vh, 1.75rem));
+    z-index: 30;
+  }
+
+  .ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 38px;
+    padding: 0 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: rgb(9 13 26 / 0.45);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    text-decoration: none;
+    transition:
+      color var(--dur-base) var(--ease-cosmic),
+      border-color var(--dur-base) var(--ease-cosmic);
+  }
+
+  .ctrl:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .ctrl:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  @media (max-width: 600px) {
+    .quiet__body {
+      padding-top: calc(var(--safe-t) + 8rem);
+    }
+
+    .quiet__twinkle--lavender {
+      top: 58%;
+      left: 8%;
+    }
+
+    .quiet__twinkle--peach {
+      top: 15%;
+      right: 9%;
+    }
+
+    /* the reminder wraps naturally on phones */
+    .nowrap {
+      display: inline;
+      white-space: normal;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quiet *,
+    .quiet__ambient {
+      animation: none !important;
+    }
+  }
+</style>
