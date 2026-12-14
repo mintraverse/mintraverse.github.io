@@ -71,7 +71,7 @@ const config = clearanceClientConfig();
             </div>
             <button type="submit" class="clr__go" data-clr-go aria-label="transmit">→</button>
           </div>
-          <p class="clr__hint" id="clr-hint">six digits for this universe only. never use a real PIN.</p>
+          <p class="clr__hint" id="clr-hint">six digits. one destination.</p>
           <p class="clr__feedback" id="clr-feedback" data-clr-feedback>
             <span class="clr__fb-line" data-clr-fb1 />
             <span class="clr__fb-whisper" data-clr-fb2 />
@@ -204,6 +204,10 @@ const config = clearanceClientConfig();
 
   /* opened by the panel itself (a link click, a room's URL): no ring on the heading.
      Opened from the keyboard: a quiet one, so it is clear where focus is. */
+  .clr:not([data-kbd]) .clr__title:focus-visible {
+    box-shadow: none;
+  }
+
   .clr[data-kbd] .clr__title:focus {
     box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-cosmic-lavender) 45%, transparent);
     border-radius: var(--radius-sm);
@@ -527,10 +531,10 @@ const config = clearanceClientConfig();
   }
 
   .clr__star svg {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     overflow: visible;
-    fill: color-mix(in oklab, var(--color-cosmic-lavender) 55%, transparent);
+    fill: color-mix(in oklab, var(--color-cosmic-lavender) 65%, transparent);
     stroke: none;
     transition: fill 240ms var(--ease-cosmic);
   }
@@ -583,6 +587,11 @@ const config = clearanceClientConfig();
 
   .clr.is-granted .clr__whisper {
     margin-top: 1.1rem;
+  }
+
+  /* the welcome itself reads a little larger than the old whisper */
+  .clr.is-welcome .clr__whisper {
+    font-size: calc(1.05rem + 2px);
   }
 
   /* the way back fades too (Escape and the space around the panel still turn back) */
@@ -677,6 +686,10 @@ const config = clearanceClientConfig();
     .clr__whisper {
       margin-top: 0.3rem;
       font-size: 1rem;
+    }
+
+    .clr.is-welcome .clr__whisper {
+      font-size: calc(1rem + 2px);
     }
 
     .clr__foot {

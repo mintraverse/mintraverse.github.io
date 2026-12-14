@@ -194,7 +194,7 @@ export function mountClearance() {
     el.statusText.textContent = 'clearance required';
     el.whisper.textContent = WHISPER;
     el.whisper.classList.remove('is-swapping');
-    dlg.classList.remove('is-granted', 'is-glowing', 'is-wiggling', 'is-twinkling');
+    dlg.classList.remove('is-granted', 'is-glowing', 'is-wiggling', 'is-twinkling', 'is-welcome');
     el.request.inert = false;
     el.back.tabIndex = 0;
     resetForm();
@@ -261,6 +261,26 @@ export function mountClearance() {
     shut();
   }
 
+  // keep Tab and Shift+Tab inside the panel (a modal dialog alone lets focus slip out to the page)
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const stops = [...dlg.querySelectorAll<HTMLElement>('a[href], button, input')].filter(
+      (x) => x.tabIndex >= 0 && !x.closest('[inert]') && x.getClientRects().length > 0,
+    );
+    if (!stops.length) return;
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const at = document.activeElement as HTMLElement | null;
+    const inside = at && stops.includes(at);
+    if (e.shiftKey && (!inside || at === first)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (!inside || at === last)) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
   el.back.addEventListener('click', turnBack);
   dlg.addEventListener('cancel', (e) => {
     e.preventDefault(); // Escape: our own close, with the same rules
@@ -296,10 +316,12 @@ export function mountClearance() {
     later(T.welcome, () => {
       if (reduce.matches) {
         el.whisper.textContent = 'welcome home, mintra.';
+          dlg.classList.add('is-welcome');
       } else {
         el.whisper.classList.add('is-swapping');
         later(170, () => {
           el.whisper.textContent = 'welcome home, mintra.';
+          dlg.classList.add('is-welcome');
           el.whisper.classList.remove('is-swapping');
         });
       }
