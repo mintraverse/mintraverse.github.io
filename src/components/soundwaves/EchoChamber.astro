@@ -1,0 +1,745 @@
+---
+/**
+ * The echo chamber: 02 live frequencies' content area (Phase 02A). Markup + look only; the motion
+ * lives in src/scripts/echo-chamber.ts. Hidden until 02 is tuned and there is at least one memory.
+ * Nights are drawn by the script (they are data), so their styles are global under `.ec`.
+ */
+
+// the last echo: Origin's Soundwaves glyph (thin rounded bars, the tallest near the start, settling
+// to the right) retold as a quiet row of bars around one shared centre line
+const WAVE_W = 240;
+const WAVE_H = 30;
+const bars = (() => {
+  // the glyph's own heights, left to right (24-unit icon: ·, 7, 13, 8, 4, 1.6), as an envelope
+  const shape = [
+    [0, 0.08],
+    [0.2, 0.52],
+    [0.38, 1],
+    [0.57, 0.62],
+    [0.78, 0.3],
+    [1, 0.08],
+  ];
+  const env = (t: number) => {
+    for (let k = 1; k < shape.length; k++) {
+      const [x0, y0] = shape[k - 1];
+      const [x1, y1] = shape[k];
+      if (t <= x1) {
+        const u = (t - x0) / (x1 - x0);
+        return y0 + (y1 - y0) * (u * u * (3 - 2 * u));
+      }
+    }
+    return shape[shape.length - 1][1];
+  };
+  const n = 25;
+  const smooth = (e0: number, e1: number, x: number) => {
+    const u = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+    return u * u * (3 - 2 * u);
+  };
+  return Array.from({ length: n }, (_, k) => {
+    const t = k / (n - 1);
+    const vary = 1 + 0.14 * Math.sin(k * 2.3) * Math.cos(k * 0.7); // natural, never a pattern
+    const h = Math.max(2, (WAVE_H - 4) * env(t) * vary);
+    const edge = 0.12 + 0.88 * smooth(0, 0.2, t) * smooth(1, 0.8, t); // the ends melt into space
+    return { x: 6 + t * (WAVE_W - 12), h: Number(h.toFixed(2)), o: Number(edge.toFixed(3)) };
+  });
+})();
+---
+
+<section class="ec" data-ec aria-labelledby="ec-title" hidden data-protect-images>
+  <p id="ec-title" class="ec__label label">// the echo chamber</p>
+
+  <div
+    class="ec__space"
+    data-ec-space
+    role="group"
+    aria-roledescription="memories"
+    aria-label="concert nights. use left and right to travel between nights."
+  >
+    <div class="ec__glow" data-ec-glow aria-hidden="true"></div>
+    <div class="ec__glow" data-ec-glow aria-hidden="true"></div>
+    <div class="ec__field" data-ec-field></div>
+    <!-- first discovery: a distant star where the night will be, before the night itself -->
+    <div class="ec__seed" data-ec-seed aria-hidden="true"><span class="ec__seed-halo" data-ec-seed-halo></span><span class="ec__seed-star">✦</span></div>
+    <div class="ec__ripples" data-ec-ripples aria-hidden="true"></div>
+  </div>
+
+  <div class="ec__meta" data-ec-meta>
+    <p class="ec__tonight" data-ec-tonight style="visibility: hidden">tonight's echo <span aria-hidden="true">✦</span></p>
+    <h2 class="ec__title" data-ec-title></h2>
+    <p class="ec__artist" data-ec-artist></p>
+    <p class="ec__when" data-ec-when></p>
+  </div>
+
+  <div class="ec__nav" data-ec-nav>
+    <button class="ec__step" type="button" data-ec-prev aria-label="earlier night">‹</button>
+    <p class="ec__count" aria-hidden="true">
+      <span class="ec__now" data-ec-now></span><span class="ec__mark" data-ec-mark>✦</span><span class="ec__total" data-ec-total></span>
+    </p>
+    <button class="ec__step" type="button" data-ec-next aria-label="later night">›</button>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-ec-live></p>
+
+  {/* where future actions could sit: its words exist only in the local dev preview, never in a build */}
+  <div class="ec__future" data-ec-future hidden aria-hidden="true">
+    {import.meta.env.DEV && (
+      <>
+        <span>listen to this echo</span>
+        <span>revisit this frequency ↗</span>
+        <small>dev preview · positions only, nothing to press yet</small>
+      </>
+    )}
+  </div>
+
+  <!-- the last echo: the final note settles, then two lines -->
+  <div class="ec__coda" data-ec-coda>
+    <!-- just one more echo: a quiet secret. After the first telling, the waveform can be played again -->
+    <button class="ec__echo" type="button" data-ec-replay aria-label="replay the last echo" disabled>
+    <svg class="ec__wave" viewBox={`0 0 ${WAVE_W} ${WAVE_H}`} aria-hidden="true" focusable="false" data-ec-wave>
+      {
+        bars.map((b) => (
+          <line
+            class="ec__bar"
+            x1={b.x}
+            x2={b.x}
+            y1={WAVE_H / 2 - b.h / 2}
+            y2={WAVE_H / 2 + b.h / 2}
+            style={`--o: ${b.o}`}
+          />
+        ))
+      }
+      <circle class="ec__wave-light" data-ec-wave-light r="1.5" cx="0" cy={WAVE_H / 2} />
+      <circle class="ec__wave-light ec__wave-light--far" data-ec-wave-far r="1.3" cx="0" cy={WAVE_H / 2} />
+    </svg>
+    </button>
+    <p class="ec__coda-line ec__coda-line--music poetic" data-ec-line>some nights, i go back for the music.</p>
+    <p class="ec__coda-line ec__coda-line--self poetic" data-ec-line>some nights, i go back for <span class="ec__who" data-ec-who>who i was.</span></p>
+  </div>
+</section>
+
+<style is:global>
+  /* ───────── the echo chamber ───────── */
+  .ec {
+    position: relative;
+    width: min(100%, 64rem);
+    /* breathing space: the tuner's sentence keeps its own screen before the nights begin */
+    margin-top: clamp(7rem, 24vh, 15rem);
+    display: grid;
+    justify-items: center;
+    pointer-events: auto;
+    opacity: 0;
+  }
+
+  .ec[hidden] {
+    display: none;
+  }
+
+  .ec__label {
+    margin: 0 0 clamp(1.5rem, 4vh, 2.5rem);
+  }
+
+  .ec__space {
+    --d: 300px;
+    position: relative;
+    width: 100%;
+    height: calc(var(--d) * 1.32);
+    touch-action: pan-y pinch-zoom; /* vertical scrolling stays with the page */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* the night's own colour, very faint in the air around it */
+  .ec__glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--d) * 2.6);
+    height: calc(var(--d) * 1.9);
+    translate: -50% -50%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--tint, #b4a7d6) 22%, transparent), transparent);
+  }
+
+  .ec__field,
+  .ec__ripples {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ec__ripples {
+    pointer-events: none;
+  }
+
+  .ec__mem {
+    --near: 0;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--d);
+    height: var(--d);
+    border-radius: 50%;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity, filter;
+  }
+
+  .ec__mem.is-reachable {
+    cursor: pointer;
+  }
+
+  /* a window to another night: light and darkness, no frame */
+  .ec__window {
+    position: absolute;
+    inset: 9%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--tint) 14%, var(--color-deep-space));
+    filter: brightness(var(--img, 1));
+    -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
+    mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
+  }
+
+  .ec__window img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 900ms var(--ease-drift);
+    pointer-events: none;
+  }
+
+  .ec__window img[src] {
+    opacity: 1;
+  }
+
+  /* no cover yet: a quiet light, still its own night */
+  .ec__nocover {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 50% 58%, color-mix(in oklab, var(--tint) 45%, transparent), transparent 62%),
+      radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--color-pale-peach) 12%, transparent), transparent 75%);
+  }
+
+  .ec__nocover span {
+    color: var(--color-stardust);
+    opacity: 0.7;
+    font-size: calc(var(--d) * 0.07);
+    text-shadow: 0 0 calc(var(--d) * 0.04) color-mix(in oklab, var(--tint) 80%, transparent);
+  }
+
+  /* one or two thin rings, brightest on the near night */
+  .ec__ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .ec__ring--in {
+    inset: 6%;
+    border: 1px solid color-mix(in oklab, var(--color-cosmic-lavender) calc(12% + 30% * var(--near)), transparent);
+  }
+
+  .ec__ring--out {
+    inset: -2%;
+    border: 1px solid color-mix(in oklab, var(--color-aqua-splash) calc(5% + 14% * var(--near)), transparent);
+  }
+
+  .ec__halo {
+    position: absolute;
+    inset: -14%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      transparent 52%,
+      color-mix(in oklab, var(--tint) calc(5% + 13% * var(--near)), transparent) 70%,
+      transparent
+    );
+  }
+
+  /* alive while still: the near night's halo breathes very slowly, and now and then one faint
+     light leaves the ring. Nothing else moves, and never all at once */
+  .ec__mem.is-here .ec__halo {
+    animation: ec-breathe 8s var(--ease-drift) 1.2s infinite;
+  }
+
+  .ec__mem.is-here .ec__ring--out::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in oklab, var(--color-aqua-splash) 28%, transparent);
+    opacity: 0;
+    animation: ec-drift-out 11s var(--ease-drift) 5s infinite;
+  }
+
+  @keyframes ec-breathe {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.62;
+    }
+  }
+
+  @keyframes ec-drift-out {
+    0% {
+      opacity: 0;
+      transform: scale(1);
+    }
+    6% {
+      opacity: 0.7;
+    }
+    30% {
+      opacity: 0;
+      transform: scale(1.32);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.32);
+    }
+  }
+
+  /* the arrival echo: one thin wave that spreads and dissolves */
+  .ec__ripple {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--d) * 1.04);
+    height: calc(var(--d) * 1.04);
+    border-radius: 50%;
+    border: 1px solid color-mix(in oklab, var(--color-aqua-splash) 55%, transparent);
+    box-shadow: 0 0 12px color-mix(in oklab, var(--color-aqua-splash) 18%, transparent);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+
+  /* first discovery: a small star far away, breathing in a faint lavender halo */
+  .ec__seed {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    z-index: 120;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .ec__seed-halo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--d) * 0.42);
+    height: calc(var(--d) * 0.42);
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--color-cosmic-lavender) 30%, transparent),
+      color-mix(in oklab, var(--color-cosmic-lavender) 9%, transparent) 45%,
+      transparent
+    );
+    scale: 0.55;
+    animation: ec-seed-breathe 6s var(--ease-drift) infinite;
+  }
+
+  .ec__seed-star {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    font-size: calc(var(--d) * 0.07);
+    line-height: 1;
+    color: var(--color-stardust);
+    text-shadow:
+      0 0 4px color-mix(in oklab, var(--color-cosmic-lavender) 90%, transparent),
+      0 0 12px color-mix(in oklab, var(--color-cosmic-lavender) 45%, transparent);
+  }
+
+  @keyframes ec-seed-breathe {
+    0%,
+    100% {
+      opacity: 0.75;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* ───────── the words of the near night ───────── */
+  .ec__meta {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    margin-top: clamp(0.75rem, 2vh, 1.25rem);
+    min-height: 7.5rem; /* every line keeps its place, so a change of night never moves the page */
+    text-align: center;
+  }
+
+  .ec__tonight {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-pale-peach);
+  }
+
+  .ec__tonight span {
+    text-shadow: 0 0 8px color-mix(in oklab, var(--color-pale-peach) 45%, transparent);
+  }
+
+  .ec__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 400;
+    line-height: var(--leading-snug);
+    letter-spacing: 0.01em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .ec__artist {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .ec__when {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+  }
+
+  .ec__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .ec__nav[hidden] {
+    display: none;
+  }
+
+  /* 02 ✦ 06 nights: this night, a small star, how many nights there are */
+  .ec__count {
+    --digits: 2;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.7rem;
+    margin: 0 0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    white-space: nowrap;
+  }
+
+  .ec__now {
+    min-width: calc(var(--digits) * 1ch + var(--digits) * 0.1em);
+    text-align: right;
+    color: var(--color-aqua-splash);
+  }
+
+  .ec__mark {
+    color: color-mix(in oklab, var(--color-pale-peach) 62%, transparent);
+    text-shadow: 0 0 6px color-mix(in oklab, var(--color-pale-peach) 30%, transparent);
+  }
+
+  .ec__total {
+    /* room for the longest total, so nothing around it moves */
+    min-width: calc(var(--digits) * 1ch + 7ch);
+    color: var(--color-distant-stars);
+  }
+
+  .ec__step {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-secondary);
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition:
+      color var(--dur-base) var(--ease-cosmic),
+      opacity var(--dur-base) var(--ease-cosmic);
+  }
+
+  .ec__step:hover:not(:disabled) {
+    color: var(--accent);
+  }
+
+  .ec__step:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .ec__future {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    margin-top: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+    opacity: 0.6;
+  }
+
+  .ec__future[hidden] {
+    display: none;
+  }
+
+  .ec__future small {
+    font-size: 0.68rem;
+    opacity: 0.7;
+  }
+
+  /* the last echo: found only after looking around. A final note settles, then two lines */
+  .ec__coda {
+    display: grid;
+    justify-items: center;
+    margin-top: clamp(4.5rem, 14vh, 8rem);
+    padding-bottom: clamp(2rem, 8vh, 4rem);
+  }
+
+  /* the waveform is also a quiet button: no frame, no label, nothing that says so */
+  .ec__echo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin: 0 0 0.9rem;
+    padding: 0.6rem 0.75rem; /* ≥ 44 px to touch, without making the waveform bigger */
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ec__echo:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* a thin halo, lavender with a little peach, only when you come close */
+  .ec__echo::before {
+    content: '';
+    position: absolute;
+    inset: -0.4rem -1.5rem;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, color-mix(in oklab, var(--color-cosmic-lavender) 70%, var(--color-pale-peach)) 16%, transparent),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 650ms var(--ease-drift);
+  }
+
+  .ec__echo:not(:disabled):is(:hover, :focus-visible)::before {
+    opacity: 1;
+  }
+
+  .ec__wave {
+    display: block;
+    width: min(15rem, 62vw);
+    height: auto;
+    overflow: visible;
+  }
+
+  /* thin rounded bars: cosmic lavender with a little pale peach in it */
+  .ec__bar {
+    stroke: color-mix(in oklab, var(--color-cosmic-lavender) 78%, var(--color-pale-peach));
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0; /* first seen in this visit: the script brings them out of the dark */
+  }
+
+  .ec__wave-light.ec__wave-light--far {
+    fill: var(--color-aqua-splash);
+    filter: drop-shadow(0 0 2px color-mix(in oklab, var(--color-aqua-splash) 60%, transparent));
+  }
+
+  .ec__wave-light {
+    fill: var(--color-pale-peach);
+    filter: drop-shadow(0 0 2px var(--color-pale-peach)) drop-shadow(0 0 5px color-mix(in oklab, var(--color-pale-peach) 60%, transparent));
+    opacity: 0;
+  }
+
+  .ec__coda-line {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    text-align: center;
+    text-wrap: balance;
+    opacity: 0;
+  }
+
+  /* the first line remembers; the second admits it: a touch larger, warmer, after a short pause */
+  .ec__coda-line--music {
+    color: color-mix(in oklab, var(--color-cosmic-lavender) 78%, transparent);
+  }
+
+  .ec__coda-line--self {
+    margin-top: 5px;
+    font-size: calc(var(--text-lg) * 1.1);
+    color: var(--color-pale-peach);
+  }
+
+  /* only when you choose to go back: a light from the memory falls on these words for a moment */
+  .ec__who {
+    text-shadow:
+      0 0 0 transparent,
+      0 0 0 transparent;
+  }
+
+  /* already told (or no motion): the quiet final state */
+  /* at rest: a faint, still waveform */
+  .ec__coda.is-told .ec__bar {
+    opacity: calc(var(--o) * 0.55);
+  }
+
+  /* come close (or focus it): the bars brighten a little. A replay's own light always wins */
+  .ec__coda.is-told:not(.is-echoing) .ec__bar {
+    transition: opacity 650ms var(--ease-drift);
+  }
+
+  .ec__coda.is-told .ec__echo:is(:hover, :focus-visible) .ec__bar {
+    opacity: calc(var(--o) * 0.8);
+  }
+
+  .ec__coda.is-told .ec__coda-line {
+    opacity: 1;
+  }
+
+  /* the cue at the foot of the first screen: there is more of this night below */
+  .ec-cue {
+    position: absolute;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 1.1rem);
+    z-index: 6;
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .ec-cue__line {
+    width: 1px;
+    height: 2.4rem;
+    background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--color-cosmic-lavender) 55%, transparent));
+    position: relative;
+  }
+
+  /* a tiny falling star: a tail that fades to nothing above, the brightest point at its head */
+  .ec-cue__line::after {
+    content: '';
+    position: absolute;
+    left: -0.5px;
+    top: 0;
+    width: 2px;
+    height: 1.35rem;
+    border-radius: 0 0 1px 1px;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in oklab, var(--color-aqua-splash) 18%, transparent) 40%,
+      color-mix(in oklab, var(--color-aqua-splash) 65%, transparent) 82%,
+      color-mix(in oklab, white 30%, var(--color-aqua-splash)) 100%
+    );
+    filter: drop-shadow(0 0 2px color-mix(in oklab, var(--color-aqua-splash) 85%, transparent));
+    opacity: 0;
+    animation: ec-cue 4.2s linear infinite;
+  }
+
+  .ec-cue > span:last-child {
+    transition: opacity 900ms var(--ease-drift);
+  }
+
+  .ec-cue.is-away .ec-cue__line,
+  .ec-cue.is-away > span:last-child {
+    opacity: 0;
+    transition: opacity 900ms var(--ease-drift);
+  }
+
+  /* 2.8 s down the line (forms, travels, dissolves before the end), then 1.4 s of rest in the dark */
+  @keyframes ec-cue {
+    0% {
+      translate: 0 -1.35rem;
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    22% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.95;
+    }
+    66.7% {
+      translate: 0 1.05rem;
+      opacity: 0;
+    }
+    100% {
+      translate: 0 1.05rem;
+      opacity: 0;
+    }
+  }
+
+  /* dev server only (the bar is created by a DEV-only script): switch preview states */
+  .ec-devbar {
+    position: fixed;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 50;
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    padding: 0.3rem 0.4rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: color-mix(in oklab, var(--color-deep-space) 85%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  .ec-devbar a {
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .ec-devbar a[aria-current='true'] {
+    color: var(--color-deep-space);
+    background: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ec *,
+    .ec-cue * {
+      animation: none !important;
+      transition-duration: 0ms !important;
+    }
+    .ec__mem {
+      will-change: auto;
+    }
+    .ec-cue__line::after {
+      opacity: 0;
+    }
+  }
+</style>

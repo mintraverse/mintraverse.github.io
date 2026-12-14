@@ -67,8 +67,9 @@ export const destinations: Section[] = [
     title: 'Soundwaves',
     kicker: 'music & memories',
     description: 'Songs I keep coming back to, live music, and the moments in between.',
+    signature: 'some feelings travel better through sound.',
     glyph: 'wave',
-    status: 'coming-soon',
+    status: 'live',
   },
   {
     slug: 'the-observatory',

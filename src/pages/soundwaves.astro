@@ -1,0 +1,1812 @@
+---
+/**
+ * destination 03 · soundwaves — "first signal · the curved receiver"
+ *
+ * One groove, five receiving points (01–05, by arc length). The first `tune in` sends one
+ * lavender wave across the groove; the aqua star rides it and catches 02 · live frequencies,
+ * where a pale peach light and one echo ring open. After that the star travels the groove to
+ * any frequency: click / tap a point, ‹ ›, arrow keys, Home / End, swipe, or a sideways trackpad.
+ * Swipes move the star directly: fingers left → star left.
+ * The latest choice always wins; content is committed only when the star arrives.
+ * Each frequency has its own ambient tint and an intro stage (signature + empty state):
+ * no music data exists yet, so nothing is faked. Silent by design: no audio, no autoplay.
+ * 02 · live frequencies reads only the public manifest (src/content/live-frequencies.json); none yet → its empty state.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EchoChamber from '../components/soundwaves/EchoChamber.astro';
+import { loadLiveMemories, loadDraftMemories } from '../lib/live-frequencies-load';
+
+const home = import.meta.env.BASE_URL;
+
+// creative reference: CREATIVE_BLUEPRINT.md + CREATIVE_BLUEPRINT_COMPANION.md (part II)
+const FREQS = [
+  {
+    key: 'on-repeat',
+    name: 'on repeat',
+    sig: 'currently orbiting my mind.',
+    empty: 'the first record is waiting to find its orbit.',
+    tint: ['#85e0d4', '#b4a7d6'],
+  },
+  {
+    key: 'live-frequencies',
+    name: 'live frequencies',
+    sig: 'the sound fades. the feeling stays.',
+    empty: 'some nights are waiting to echo again.',
+    tint: ['#b4a7d6', '#f2c6b6'],
+  },
+  {
+    key: 'songs-that-stayed',
+    name: 'songs that stayed',
+    sig: 'some songs never really leave.',
+    empty: 'every constellation begins with a single star.',
+    tint: ['#b4a7d6', '#141d35'],
+  },
+  {
+    key: 'tuned-to-a-feeling',
+    name: 'tuned to a feeling',
+    sig: 'whatever frequency your heart is on.',
+    empty: 'feelings are finding their frequencies.',
+    tint: ['#85e0d4', '#b4a7d6', '#f2c6b6'],
+  },
+  {
+    key: 'sonic-discoveries',
+    name: 'sonic discoveries',
+    sig: 'found by chance, stayed by choice.',
+    empty: "the universe is full of signals we haven't found yet.",
+    tint: ['#85e0d4', '#f0cf7e'],
+  },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+// 02's nights, from the generated public manifest only (none yet → the empty state, nothing faked)
+const memories = loadLiveMemories();
+const drafts = import.meta.env.DEV ? JSON.stringify(loadDraftMemories()) : undefined; // dev preview only, never in a build
+---
+
+<BaseLayout
+  title="Soundwaves"
+  description="soundwaves. some feelings travel better through sound."
+  immersive
+>
+  <section class="sw" aria-labelledby="sw-title" data-sw data-freqs={JSON.stringify(FREQS)} data-memories={JSON.stringify(memories)} data-drafts={drafts}>
+    <div class="sw__ambient" aria-hidden="true"></div>
+    <!-- the colour of a signal: two layers that crossfade when the frequency changes -->
+    <div class="sw__tint" aria-hidden="true" data-tint></div>
+    <div class="sw__tint" aria-hidden="true" data-tint></div>
+    <!-- one sky, no seam: below the first screen the same light continues as its own reflection
+         and melts into the dark, where the echo chamber's light takes over -->
+    <div class="sw__below" aria-hidden="true">
+      <div class="sw__ambient"></div>
+      <div class="sw__tint" data-tint-below></div>
+      <div class="sw__tint" data-tint-below></div>
+    </div>
+
+    <!-- grooves are drawn from the real viewport size by the script below -->
+    <svg class="sw__grooves" aria-hidden="true" data-svg>
+      <defs>
+        <filter id="sw-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
+        <radialGradient id="sw-peach">
+          <stop offset="0" stop-color="#f2c6b6" stop-opacity="0.55" />
+          <stop offset="0.35" stop-color="#f2c6b6" stop-opacity="0.16" />
+          <stop offset="1" stop-color="#f2c6b6" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <!-- live frequencies: a peach light and one echo ring, born where 02 sits -->
+      <circle class="sw__peach" data-peach r="70" fill="url(#sw-peach)" />
+      <circle class="sw__echo" data-echo r="100" vector-effect="non-scaling-stroke" />
+      <g data-rings></g>
+      <path class="sw__groove" data-groove />
+      <path class="sw__trace" data-trace pathLength="1" />
+      <path class="sw__wave sw__wave--glow" data-wave-glow pathLength="1" filter="url(#sw-glow)" />
+      <path class="sw__wave" data-wave pathLength="1" />
+      <path class="sw__trail" data-trail pathLength="1" />
+      <circle class="sw__head" data-head r="3.2" />
+    </svg>
+
+    <div class="sw__top container">
+      <p class="label">// destination 03 · soundwaves</p>
+    </div>
+
+    <div class="sw__words" data-words>
+      <p class="sw__eyebrow">a listening room, tuned to the night.</p>
+      <h1 id="sw-title" class="sw__title">soundwaves.</h1>
+      <p class="sw__line poetic">some feelings travel better through sound.</p>
+    </div>
+
+    <!-- the five receiving points sit on the groove; the aqua star marks the tuned one -->
+    <div class="sw__points" role="tablist" aria-label="frequencies" data-points inert>
+      {
+        FREQS.map((f, i) => (
+          <button
+            class="sw__pt"
+            type="button"
+            role="tab"
+            id={`sw-tab-${f.key}`}
+            aria-selected="false"
+            aria-controls="sw-stage"
+            aria-label={`frequency ${pad(i + 1)}, ${f.name}`}
+            tabindex="-1"
+            data-pt={i}
+          >
+            <span class="sw__pt-num" aria-hidden="true">{pad(i + 1)}</span>
+            <span class="sw__pt-dot" aria-hidden="true" />
+          </button>
+        ))
+      }
+    </div>
+
+    <span class="sw__marker" aria-hidden="true" data-marker>
+      <span class="sw__halo" data-halo></span>
+      <span class="sw__mstar">✦</span>
+    </span>
+
+    <button class="sw__tune" type="button" data-tune aria-describedby="sw-hint">
+      <span class="sw__star" aria-hidden="true">✦</span>
+      <span class="sw__tune-label">tune in</span>
+    </button>
+    <p id="sw-hint" class="visually-hidden">sends one quiet wave along the groove to find a frequency. no sound plays.</p>
+
+    <!-- under the groove, in one fixed place: which frequency, and its stage -->
+    <div class="sw__receiver" data-receiver aria-hidden="true" inert>
+      <div class="sw__now-row">
+        <button class="sw__step" type="button" data-prev aria-label="previous frequency">‹</button>
+        <div class="sw__now">
+          <p class="sw__count" data-count>02 / 05</p>
+          <p class="sw__name" data-name>live frequencies</p>
+          <!-- status: a small light that searches, then lets the room go quiet (announced via [data-live]) -->
+          <p class="sw__status" data-status data-state="idle" aria-hidden="true">
+            <span class="sw__st sw__st--search">finding a frequency<span class="sw__dots"><span>.</span><span>.</span><span>.</span></span></span>
+            <span class="sw__st sw__st--found sw__st--signal">signal found <span class="sw__glint">✦</span></span>
+            <!-- returning signal: the frequency recognises you first -->
+            <span class="sw__st sw__st--found sw__st--hello">hello again <span class="sw__glint">✦</span></span>
+          </p>
+        </div>
+        <button class="sw__step" type="button" data-next aria-label="next frequency">›</button>
+      </div>
+      <p class="sw__swipe" aria-hidden="true">swipe to tune.</p>
+
+      <div id="sw-stage" class="sw__stage" role="tabpanel" data-stage>
+        <p class="sw__sig poetic" data-sig></p>
+        <p class="sw__empty" data-empty></p>
+      </div>
+
+      <!-- 02 · live frequencies: the nights, below the tuner (only when there are some) -->
+      <EchoChamber />
+    </div>
+    <div class="ec-cue" data-ec-cue aria-hidden="true">
+      <span class="ec-cue__line"></span>
+      <span class="label">nights below</span>
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-live></p>
+
+    <nav class="sw__back" aria-label="leave soundwaves">
+      <a class="ctrl" href={home} aria-label="back to origin"><span aria-hidden="true">←</span> origin</a>
+    </nav>
+  </section>
+</BaseLayout>
+
+<script>
+  import { createEchoChamber } from '../scripts/echo-chamber';
+  import type { LiveMemory } from '../lib/live-frequencies';
+
+  type Freq = { key: string; name: string; sig: string; empty: string; tint: string[] };
+
+  const root = document.querySelector<HTMLElement>('[data-sw]');
+  if (root) {
+    const $ = <T extends Element>(s: string) => root.querySelector(s) as T;
+    const FREQS: Freq[] = JSON.parse(root.dataset.freqs || '[]');
+    const svg = $<SVGSVGElement>('[data-svg]');
+    const rings = $<SVGGElement>('[data-rings]');
+    const groove = $<SVGPathElement>('[data-groove]');
+    const trace = $<SVGPathElement>('[data-trace]');
+    const wave = $<SVGPathElement>('[data-wave]');
+    const waveGlow = $<SVGPathElement>('[data-wave-glow]');
+    const trail = $<SVGPathElement>('[data-trail]');
+    const head = $<SVGCircleElement>('[data-head]');
+    const peach = $<SVGCircleElement>('[data-peach]');
+    const echo = $<SVGCircleElement>('[data-echo]');
+    const words = $<HTMLElement>('[data-words]');
+    const tune = $<HTMLButtonElement>('[data-tune]');
+    const pointsBox = $<HTMLElement>('[data-points]');
+    const pts = [...root.querySelectorAll<HTMLButtonElement>('[data-pt]')];
+    const marker = $<HTMLElement>('[data-marker]');
+    const halo = $<HTMLElement>('[data-halo]');
+    const receiver = $<HTMLElement>('[data-receiver]');
+    const prev = $<HTMLButtonElement>('[data-prev]');
+    const next = $<HTMLButtonElement>('[data-next]');
+    const countEl = $<HTMLElement>('[data-count]');
+    const nameEl = $<HTMLElement>('[data-name]');
+    const statusEl = $<HTMLElement>('[data-status]');
+    const stage = $<HTMLElement>('[data-stage]');
+    const sigEl = $<HTMLElement>('[data-sig]');
+    const emptyEl = $<HTMLElement>('[data-empty]');
+    const live = $<HTMLElement>('[data-live]');
+    const tints = [...root.querySelectorAll<HTMLElement>('[data-tint]')];
+    const below = [...root.querySelectorAll<HTMLElement>('[data-tint-below]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const chamber = createEchoChamber($<HTMLElement>('[data-ec]'), { reduce, base: import.meta.env.BASE_URL });
+    chamber.setMemories(JSON.parse(root.dataset.memories || '[]') as LiveMemory[]);
+    if (import.meta.env.DEV) {
+      // dev-only preview nights (never in a production build): /soundwaves?echo=preview | 1 | 2 | nocover | empty
+      const mode = new URLSearchParams(location.search).get('echo');
+      // ?echo=draft: every night's working copy from mission control's TEST vault (dev only, never built)
+      const draft: LiveMemory[] | null = mode === 'draft' ? JSON.parse(root.dataset.drafts || '[]') : null;
+      // local-only samples (src/dev/ is never committed): without them the dev bar still shows published / draft
+      const samples = import.meta.glob<{ previewMemories: (mode: string | null) => LiveMemory[] | null }>('../dev/echo-preview.ts');
+      (samples['../dev/echo-preview.ts']?.() ?? Promise.resolve({ previewMemories: () => null })).then(({ previewMemories }) => {
+        const preview = draft ?? previewMemories(mode);
+        if (preview) chamber.setMemories(preview);
+        const future = root.querySelector<HTMLElement>('[data-ec-future]');
+        if (future) future.hidden = draft !== null || !preview?.length; // positions-only note: synthetic previews only
+        const bar = document.createElement('nav');
+        bar.className = 'ec-devbar';
+        bar.setAttribute('aria-label', 'dev preview of the echo chamber');
+        bar.innerHTML = `<span>dev · echo</span>${['published', 'draft', 'empty', '1', '2', 'nocover', 'preview']
+          .map((m) => `<a href="?echo=${m}"${(mode ?? 'published') === m ? ' aria-current="true"' : ''}>${m}</a>`)
+          .join('')}`;
+        document.body.append(bar);
+      });
+    }
+    const NS = 'http://www.w3.org/2000/svg';
+
+    const STOPS = [0, 0.25, 0.5, 0.75, 1]; // the five points, by share of the groove's real length
+    const FIRST = 1; // the first signal is found at 02 · live frequencies
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    // ───────── state: what is shown (sel) vs where the star is heading (target) ─────────
+    let tuned = false; // the first ritual has found a signal
+    let sel = -1; // committed frequency: its name, counter, stage and aria-selected
+    let target = -1; // latest requested frequency
+    let p = 0; // the star's position on the groove, 0 → 1
+    let moveRaf = 0;
+    let waveRaf = 0;
+    let stageTimer = 0;
+    let readyTimer = 0;
+    let statusTimer = 0;
+    let arriveTimer = 0;
+    let searchSince = 0;
+    let fx: Animation[] = []; // peach light + echo ring
+    let tintTop = 0;
+    let anchors: { x: number; y: number }[] = [];
+    let reach = 0;
+
+    /** an arc of a circle centred (cx, cy), from angle a to b (radians, 0 = straight up) */
+    const arc = (cx: number, cy: number, r: number, a: number, b: number) => {
+      const q = (t: number) => `${(cx + r * Math.sin(t)).toFixed(1)} ${(cy - r * Math.cos(t)).toFixed(1)}`;
+      return `M ${q(a)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${q(b)}`;
+    };
+    const at = (t: number) => groove.getPointAtLength(groove.getTotalLength() * Math.min(1, Math.max(0, t)));
+
+    const placeMarker = () => {
+      const pt = at(p);
+      marker.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
+    };
+
+    const layout = () => {
+      const w = root.clientWidth;
+      const h = root.clientHeight;
+      const narrow = w < 640;
+      const short = h < 520; // a phone held sideways
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+      // the groove sits under the words, never on them; the record's centre is below the screen
+      const wordsBottom = words.getBoundingClientRect().bottom - root.getBoundingClientRect().top + root.scrollTop;
+      const top = Math.min(Math.max(wordsBottom + h * (narrow ? 0.1 : 0.12), h * (narrow ? (h < 700 ? 0.54 : 0.6) : 0.56)), h * (short ? 0.66 : 0.74));
+      const r = narrow ? Math.max(w * 0.95, 320) : short ? w * 1.1 : Math.max(w * 0.6, 640);
+      const cx = w * (narrow ? 0.5 : 0.52);
+      const cy = top + r;
+
+      const xs = w * (narrow ? 0.14 : 0.17);
+      const xe = w * (narrow ? 0.86 : 0.83);
+      const a = Math.asin((xs - cx) / r);
+      const b = Math.asin((xe - cx) / r);
+      const d = arc(cx, cy, r, a, b);
+      for (const el of [groove, trace, wave, waveGlow, trail]) el.setAttribute('d', d);
+
+      // faint neighbouring grooves, only their outer slices; the middle of the room stays open
+      rings.replaceChildren();
+      const gap = narrow ? 15 : 22;
+      const steps = [-3, -2, -1, 1, 2, 4, 6];
+      steps.forEach((k, n) => {
+        const rr = r + k * gap;
+        const span = Math.asin(Math.min(1, (w * 0.6) / rr));
+        const inner = [0.42, 0.62, 0.3, 0.5, 0.36, 0.58, 0.46][n];
+        const innerR = [0.55, 0.34, 0.6, 0.4, 0.66, 0.3, 0.5][n];
+        const op = Math.max(0.14, 0.4 - Math.abs(k) * 0.05);
+        for (const [x, y] of [
+          [-span, -span * inner],
+          [span * innerR, span],
+        ]) {
+          const path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', arc(cx, cy, rr, x, y));
+          path.setAttribute('class', 'sw__ring');
+          path.style.opacity = String(op);
+          rings.append(path);
+        }
+      });
+
+      // five receiving points at equal shares of the groove's length (never by x-percent)
+      anchors = STOPS.map((s) => {
+        const q = at(s);
+        return { x: q.x, y: q.y };
+      });
+      pts.forEach((b2, i) => {
+        b2.style.left = `${anchors[i].x}px`;
+        b2.style.top = `${anchors[i].y}px`;
+      });
+
+      // live frequencies' light and echo are born at point 02
+      const o = anchors[FIRST];
+      reach = Math.hypot(Math.max(o.x, w - o.x), Math.max(o.y, h - o.y));
+      for (const c of [peach, echo]) {
+        c.setAttribute('cx', o.x.toFixed(1));
+        c.setAttribute('cy', o.y.toFixed(1));
+      }
+      echo.setAttribute('r', reach.toFixed(1));
+
+      // the receiver hangs in the open sky under the groove's crown
+      receiver.style.top = `${Math.max(top + (narrow ? 40 : short ? 34 : 62), Math.max(0, ...anchors.filter((a2) => Math.abs(a2.x - w / 2) < 200).map((a2) => a2.y + 26)))}px`;
+
+      // the mint star you tune in from sits exactly on point 01
+      tune.style.left = `${anchors[0].x}px`;
+      tune.style.top = `${anchors[0].y}px`;
+      if (!moveRaf) placeMarker();
+      if (!waveRaf) {
+        head.setAttribute('cx', String(anchors[0].x));
+        head.setAttribute('cy', String(anchors[0].y));
+      }
+    };
+
+    // ───────── the colour of a signal ─────────
+    const rgb = (hex: string) => {
+      const n = parseInt(hex.slice(1), 16);
+      return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+    };
+    const setTint = (i: number) => {
+      const [a, b, c] = FREQS[i].tint;
+      const px = (anchors[i].x / root.clientWidth) * 100;
+      const py = (anchors[i].y / root.clientHeight) * 100;
+      const layers = [
+        `radial-gradient(ellipse 80% 55% at 50% 96%, rgb(${rgb(a)} / 0.1) 0%, transparent 70%)`,
+        `radial-gradient(ellipse 38% 34% at ${px.toFixed(1)}% ${py.toFixed(1)}%, rgb(${rgb(b)} / 0.05) 0%, transparent 70%)`,
+      ];
+      if (c) layers.push(`radial-gradient(ellipse 34% 30% at ${(100 - px).toFixed(1)}% ${py.toFixed(1)}%, rgb(${rgb(c)} / 0.045) 0%, transparent 70%)`);
+      tintTop = 1 - tintTop;
+      tints[tintTop].style.background = layers.join(',');
+      tints[tintTop].classList.add('is-on');
+      tints[1 - tintTop].classList.remove('is-on');
+      below[tintTop].style.background = layers.join(',');
+      below[tintTop].classList.add('is-on');
+      below[1 - tintTop].classList.remove('is-on');
+    };
+
+    // ───────── live frequencies: peach light + one echo ring ─────────
+    const stopFx = () => {
+      fx.forEach((a2) => a2.cancel());
+      fx = [];
+    };
+    const playEcho = (onLetGo?: () => void) => {
+      stopFx(); // never a second ring
+      const o = { fill: 'forwards' as const };
+      const dur = 2600;
+      fx = [
+        peach.animate(
+          [
+            { opacity: 0, transform: 'scale(0.4)' },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
+          { duration: 900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', ...o },
+        ),
+        echo.animate(
+          [
+            { opacity: 0, transform: 'scale(0.004)' },
+            { opacity: 0.9, transform: 'scale(0.03)', offset: 0.06 },
+            { opacity: 0.45, transform: 'scale(0.55)', offset: 0.6 },
+            { opacity: 0, transform: 'scale(1)' },
+          ],
+          { duration: dur, delay: 350, easing: 'cubic-bezier(0.3, 0.6, 0.35, 1)', ...o },
+        ),
+      ];
+      if (onLetGo) readyTimer = window.setTimeout(onLetGo, 350 + dur * 0.72);
+    };
+    const fadePeach = () => {
+      stopFx();
+      const from = getComputedStyle(peach).opacity;
+      if (from === '0') return;
+      fx = [peach.animate([{ opacity: from }, { opacity: 0 }], { duration: reduce.matches ? 120 : 800, fill: 'forwards' })];
+    };
+    const pulse = () => {
+      if (reduce.matches) return;
+      halo.animate(
+        [
+          { opacity: 0.7, transform: 'scale(0.4)' },
+          { opacity: 0, transform: 'scale(1.9)' },
+        ],
+        { duration: 900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      );
+    };
+
+    // ───────── the words under the groove: a gentle, staggered reveal ─────────
+    // Each line fades on its own (opacity only). Their parents never animate, so nothing
+    // compounds. Every fade starts from the line's current opacity and replaces the one
+    // before, and its delay lives inside the animation, so cancelling it leaves nothing pending.
+    const SOFT = 'cubic-bezier(0.45, 0, 0.55, 1)'; // Quiet Corner's --ease-drift: light gathers slowly
+    const fades = new Map<Element, Animation>();
+    const fade = (el: Element, to: number, duration: number, delay = 0) => {
+      const from = getComputedStyle(el).opacity;
+      fades.get(el)?.cancel();
+      const quick = reduce.matches;
+      fades.set(
+        el,
+        el.animate([{ opacity: from }, { opacity: to }], {
+          duration: quick ? 0 : duration,
+          delay: quick ? 0 : delay,
+          easing: SOFT,
+          fill: 'forwards',
+        }),
+      );
+    };
+    const WORDS = [countEl, nameEl, sigEl, emptyEl];
+    /** the star leaves: the old words drift away while it travels */
+    const hideWords = () => WORDS.forEach((el) => fade(el, 0, RITUAL.leave));
+    /** T = 0 is the star's arrival. Name & counter first, then the signature, then the empty state */
+    // ───────── one tuning ritual, the same every time (tuned from the first tune in) ─────────
+    // searching → signal found → content reveal. Every time is measured from the arrival (T = 0).
+    // Pace borrowed from Quiet Corner · Before First Light (fade 1.8–2 s, --ease-drift, 200–300 ms stagger).
+    // T = 0: the star is at the point AND the search has had its minimum moment.
+    type Ritual = {
+      minSearch: number; settle: number; leave: number;
+      findDelay: number; findIn: number; findOut: number; // "finding a frequency..." (CSS)
+      foundAt: number; found: number; pulseAt: number; pulses: 1 | 2;
+      countAt: number; count: number; nameAt: number; name: number; hereIn: number;
+      foundOut: number; dim: number; glowOut: number; lastLight: number; // the letters, their glow, ✦'s last light
+      echoAt: number; revealAt: number; sig: number; emptyAfter: number; empty: number;
+    };
+    /** FIRST DISCOVERY — the original ritual (frozen 2026-12-12) */
+    const FIRST_DISCOVERY: Ritual = {
+      minSearch: 2200, // "finding a frequency..." stays at least this long: two easy rounds of the dots
+      settle: 320, // the point's own dot fades as the star comes in, over this long before it lands
+      leave: 800, // the old frequency's words dissolve while the star travels
+      findDelay: 200, findIn: 800, findOut: 700,
+      // the signal first, a breath (1550 ms), then where it comes from. "finding" fades out over 700 ms, then:
+      foundAt: 750, found: 1480, // signal found ✦ and its soft inner glow rise slowly from the dark
+      pulseAt: 1150, pulses: 2, // ✦ answers: a clear pulse, then (1.5 s later) a softer one. 2.2 s in all
+      countAt: 2950, count: 1200, // the number of the station…
+      nameAt: 3300, name: 1500, // …and its name
+      hereIn: 900, // the number on the groove turns aqua
+      foundOut: 5380, dim: 950, glowOut: 1200, lastLight: 1500, // ✦ holds ~17 % when the letters' light is gone
+      echoAt: 450, // live frequencies only: the peach light and echo ring open
+      revealAt: 6880, // the signature, once the star's last light has gone (5380 + 1500)
+      sig: 2000,
+      emptyAfter: 1000, empty: 2000, // a moment with the sentence, then its echo. at rest ≈ 7.45 s
+    };
+    /** RETURNING SIGNAL — "hello again ✦". Shorter journey, same gentleness: no "finding", the
+     *  greeting rises at signal found's own pace, then number, name and signature come home together.
+     *  Every fade keeps first discovery's speed; only the steps and the waits between them are fewer. */
+    const RETURNING_SIGNAL: Ritual = {
+      minSearch: 500, // no search: just long enough for the old words (800 ms) to be gone before the greeting
+      settle: 320, leave: 800,
+      findDelay: 200, findIn: 800, findOut: 700, // unused: "finding" never shows on a return
+      foundAt: 300, found: 1480, // hello again ✦, as slow as signal found
+      pulseAt: 700, pulses: 1, // ✦ answers once
+      countAt: 3750, count: 1800, // the group: number, name… (as the greeting's letters finish fading; ✦'s last light hands over)
+      nameAt: 3750, name: 1800,
+      hereIn: 900,
+      foundOut: 2800, dim: 950, glowOut: 1200, lastLight: 1500, // fully in at 1780, held 1 s, the same last light
+      echoAt: 300,
+      revealAt: 3750, sig: 1800, // …and the signature, all at once, the moment the letters are gone (2800 + 950)
+      emptyAfter: 500, empty: 2000, // the room remembers: its content follows half a breath later
+    };
+    let RITUAL: Ritual = FIRST_DISCOVERY;
+    /** which frequencies this visit has already found (in memory only: a new tune in starts over) */
+    const discovered = new Set<number>();
+    let discoverTimer = 0;
+    // the status line is CSS-driven; it reads the ritual's timing from custom properties
+    const useRitual = (r: Ritual) => {
+      RITUAL = r;
+      root.dataset.ritual = r === FIRST_DISCOVERY ? 'first' : 'return';
+      const set = (k: string, v: number) => root.style.setProperty(k, `${v}ms`);
+      set('--find-delay', r.findDelay);
+      set('--find-in', r.findIn);
+      set('--find-out', r.findOut);
+      set('--found-at', r.foundAt);
+      set('--found-in', r.found);
+      set('--pulse-at', r.pulseAt);
+      set('--here-in', r.hereIn);
+      set('--found-dim', r.dim);
+      set('--found-glow-out', r.glowOut);
+      set('--last-light', r.lastLight);
+    };
+    useRitual(FIRST_DISCOVERY);
+    const revealName = () => {
+      fade(countEl, 1, RITUAL.count, RITUAL.countAt);
+      fade(nameEl, 1, RITUAL.name, RITUAL.nameAt);
+    };
+    /** the delays live inside the animations, so one cancel removes everything pending */
+    const revealStage = () => {
+      fade(sigEl, 1, RITUAL.sig, RITUAL.revealAt);
+      fade(emptyEl, 1, RITUAL.empty, RITUAL.revealAt + RITUAL.emptyAfter);
+    };
+
+    /** search → found → (2 s) → quiet. Always follows the tuner's real state; a new tune
+     *  cancels the old timer so an old status can never come back. */
+    const setStatus = (s: 'search' | 'found' | 'idle') => {
+      clearTimeout(statusTimer);
+      statusEl.dataset.state = s;
+      // "finding" out by 90 ms; "signal found" in at RITUAL.foundAt; 2 s on screen; then the slow fade
+      if (s === 'found') statusTimer = window.setTimeout(() => (statusEl.dataset.state = 'idle'), RITUAL.foundOut);
+    };
+
+    const setSteps = (i: number) => {
+      prev.disabled = i <= 0;
+      next.disabled = i >= FREQS.length - 1;
+    };
+    const setRoving = (i: number) => pts.forEach((b2, k) => (b2.tabIndex = k === i ? 0 : -1));
+
+    /** the star has arrived: name, counter, stage and selection change together */
+    const commit = (i: number) => {
+      sel = i;
+      target = i;
+      root.classList.remove('is-tuning');
+      root.dataset.freq = FREQS[i].key;
+      pts.forEach((b2, k) => {
+        b2.setAttribute('aria-selected', String(k === i));
+        // the number turns aqua with the signal (CSS waits for --found-at); the star sits on the dot
+        b2.classList.toggle('is-here', k === i);
+        b2.classList.toggle('is-occupied', k === i);
+      });
+      setRoving(i);
+      setSteps(i);
+      stage.setAttribute('aria-labelledby', pts[i].id);
+      countEl.textContent = `${pad(i + 1)} / ${pad(FREQS.length)}`;
+      nameEl.textContent = FREQS[i].name;
+      setStatus('found');
+      sigEl.textContent = FREQS[i].sig;
+      // 02 with nights: the echo chamber takes the empty line's place (and its moment in the ritual)
+      const nights = i === FIRST && chamber.size > 0;
+      emptyEl.textContent = nights ? '' : `// ${FREQS[i].empty}`;
+      if (nights) {
+        chamber.found(); // first discovery: the distant star's light opens a little
+        chamber.reveal(RITUAL.revealAt + RITUAL.emptyAfter);
+      }
+      // found for good once its words begin (a trip cut short before that doesn't count)
+      clearTimeout(discoverTimer);
+      if (reduce.matches) discovered.add(i);
+      else discoverTimer = window.setTimeout(() => discovered.add(i), RITUAL.revealAt);
+      // what a screen reader hears matches what is really there: nights, or the empty state
+      const nightsSaid = i === FIRST && chamber.size > 0 ? `the echo chamber, ${chamber.size} ${chamber.size === 1 ? 'night' : 'nights'}.` : FREQS[i].empty;
+      const greeting = RITUAL === RETURNING_SIGNAL ? 'hello again.' : 'signal found.';
+      live.textContent = `frequency ${pad(i + 1)} of ${pad(FREQS.length)}, ${FREQS[i].name}. ${greeting} ${nightsSaid}`;
+      pulse();
+      // signal found: only the counter, the name and the status are seen for now
+      revealName();
+      revealStage();
+      if (i === FIRST) {
+        if (reduce.matches) {
+          stopFx();
+          fx = [peach.animate([{ opacity: 1 }, { opacity: 1 }], { fill: 'forwards' })];
+        } else {
+          stageTimer = window.setTimeout(() => playEcho(), RITUAL.echoAt);
+        }
+      }
+    };
+
+    // ───────── travelling between frequencies ─────────
+    /** cubic-bezier(0.45, 0, 0.25, 1): starts and stops softly, never overshoots */
+    const bez = (x1: number, y1: number, x2: number, y2: number) => {
+      const c = (a1: number, a2: number, t: number) => 3 * a1 * (1 - t) ** 2 * t + 3 * a2 * (1 - t) * t * t + t ** 3;
+      return (x: number) => {
+        let lo = 0;
+        let hi = 1;
+        for (let k = 0; k < 24; k++) {
+          const mid = (lo + hi) / 2;
+          if (c(x1, x2, mid) < x) lo = mid;
+          else hi = mid;
+        }
+        return c(y1, y2, (lo + hi) / 2);
+      };
+    };
+    const ease = bez(0.45, 0, 0.25, 1);
+
+    const drawTrail = (from: number, now: number) => {
+      const len = Math.min(Math.abs(now - from), 0.07);
+      const start = now >= from ? now - len : now;
+      trail.style.strokeDasharray = `${len} 2`;
+      trail.style.strokeDashoffset = String(-start);
+    };
+
+    const goTo = (i: number) => {
+      if (!tuned) return;
+      i = Math.max(0, Math.min(FREQS.length - 1, i));
+      if (i === target) return; // already here, or already on the way: nothing to replay
+      target = i;
+      // the first time, let me discover you. the next time, let me come home.
+      useRitual(discovered.has(i) ? RETURNING_SIGNAL : FIRST_DISCOVERY);
+      clearTimeout(discoverTimer);
+      clearTimeout(stageTimer);
+      clearTimeout(readyTimer);
+      clearTimeout(arriveTimer); // a star waiting for an old target no longer commits it
+      setRoving(i);
+      setSteps(i);
+      setTint(i);
+      if (sel === FIRST) fadePeach();
+      // a gentle goodbye: no number stays aqua while searching, and the star's old dot returns
+      pts.forEach((b2) => b2.classList.remove('is-here', 'is-occupied'));
+      root.classList.add('is-tuning');
+      // changing target while already searching keeps the same search (the dots don't restart)
+      if (statusEl.dataset.state !== 'search') searchSince = performance.now();
+      setStatus('search');
+      hideWords(); // text swaps only once these are invisible, at the star's arrival
+      // 02's nights: a distant star waits where they will be (or they dissolve when tuning elsewhere)
+      if (i === FIRST && chamber.size > 0) chamber.prepare(RITUAL === FIRST_DISCOVERY ? 'first' : 'return');
+      else chamber.conceal();
+
+      cancelAnimationFrame(moveRaf);
+      moveRaf = 0;
+      if (reduce.matches) {
+        p = STOPS[i];
+        placeMarker();
+        commit(i);
+        return;
+      }
+      let settling = false;
+      const from = p;
+      const to = STOPS[i];
+      const dur = 360 + 390 * Math.min(1, Math.abs(to - from));
+      const t0 = performance.now();
+      root.classList.add('is-moving');
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / dur);
+        p = from + (to - from) * ease(t);
+        placeMarker();
+        drawTrail(from, p);
+        // the destination's dot fades just before the star covers it (points passed on the way stay put)
+        if (!settling && (1 - t) * dur <= RITUAL.settle) {
+          settling = true;
+          pts[i].classList.add('is-occupied');
+        }
+        if (t < 1) {
+          moveRaf = requestAnimationFrame(step);
+        } else {
+          moveRaf = 0;
+          root.classList.remove('is-moving');
+          if (target !== i) return; // latest intent wins: an older trip never commits
+          // the star waits quietly at the point until the search has had its moment
+          const wait = RITUAL.minSearch - (performance.now() - searchSince);
+          if (wait > 0) arriveTimer = window.setTimeout(() => target === i && commit(i), wait);
+          else commit(i);
+        }
+      };
+      moveRaf = requestAnimationFrame(step);
+    };
+
+    // ───────── the first tune in: one wave across the groove, the star rides it to 02 ─────────
+    const LEN = 0.16; // the wave's length, as a share of the groove
+    const DUR = 2400;
+    const waveEase = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+    const unlock = () => {
+      tuned = true;
+      pointsBox.inert = false;
+      receiver.inert = false;
+      receiver.removeAttribute('aria-hidden');
+      root.classList.add('is-tuned');
+      tune.inert = true;
+      // keep keyboard users where they were: the tune button is gone, the tuned point takes focus
+      if (document.activeElement === tune || document.activeElement === document.body) {
+        if (root.dataset.kbd) pts[FIRST].focus({ preventScroll: true });
+      }
+    };
+
+    const send = () => {
+      if (tuned) return;
+      root.classList.add('is-started');
+      setTint(FIRST);
+      target = FIRST;
+      if (reduce.matches) {
+        p = STOPS[FIRST];
+        placeMarker();
+        pts.forEach((b2) => b2.classList.add('is-lit'));
+        trace.style.strokeDashoffset = '0';
+        unlock();
+        commit(FIRST);
+        return;
+      }
+      root.classList.add('is-sending');
+      // a new tune in is a new visit: everything is discovered again, from tonight's echo
+      discovered.clear();
+      useRitual(FIRST_DISCOVERY);
+      chamber.newVisit();
+      if (chamber.size > 0) chamber.prepare('first');
+      searchSince = performance.now();
+      setStatus('search');
+      let caught = false;
+      const t0 = searchSince;
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / DUR);
+        const front = waveEase(t) * (1 + LEN);
+        const reached = Math.min(1, front);
+        wave.style.strokeDashoffset = waveGlow.style.strokeDashoffset = String(LEN - front);
+        trace.style.strokeDashoffset = String(1 - reached);
+        const hp = at(reached);
+        head.setAttribute('cx', String(hp.x));
+        head.setAttribute('cy', String(hp.y));
+        // the points light up as the wave passes them
+        STOPS.forEach((s, k) => reached >= s && pts[k].classList.add('is-lit'));
+        if (!caught) {
+          p = Math.min(reached, STOPS[FIRST]);
+          placeMarker();
+          if (reached >= STOPS[FIRST]) {
+            caught = true;
+            pts[FIRST].classList.add('is-occupied');
+            unlock(); // free to retune at once; otherwise the star waits for the signal like every tune
+            const wait = RITUAL.minSearch - (performance.now() - searchSince);
+            if (wait > 0) arriveTimer = window.setTimeout(() => target === FIRST && commit(FIRST), wait);
+            else commit(FIRST);
+          }
+        }
+        if (t < 1) waveRaf = requestAnimationFrame(step);
+        else {
+          waveRaf = 0;
+          root.classList.remove('is-sending');
+        }
+      };
+      waveRaf = requestAnimationFrame(step);
+    };
+
+    // ───────── input ─────────
+    tune.addEventListener('click', send);
+    pts.forEach((b2, i) => b2.addEventListener('click', () => goTo(i)));
+    const current = () => (target >= 0 ? target : sel);
+    prev.addEventListener('click', () => goTo(current() - 1));
+    next.addEventListener('click', () => goTo(current() + 1));
+
+    // keyboard inside the tuner: ← → step (stopping at the ends), Home / End jump
+    pointsBox.addEventListener('keydown', (e) => {
+      const keys: Record<string, number> = {
+        ArrowLeft: current() - 1,
+        ArrowRight: current() + 1,
+        ArrowUp: current() - 1,
+        ArrowDown: current() + 1,
+        Home: 0,
+        End: FREQS.length - 1,
+      };
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      const i = Math.max(0, Math.min(FREQS.length - 1, keys[e.key]));
+      pts[i].focus();
+      goTo(i);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') root.dataset.kbd = '1';
+    });
+    document.addEventListener('pointerdown', () => delete root.dataset.kbd);
+
+    // ───────── gestures ─────────
+    // direct manipulation (decided 2026-12-12): the groove stays still and you move the star
+    // itself, so fingers moving left take the star left. Keys and ‹ › keep their own direction.
+    /** fingerDx: how far the fingers moved, + = to the right */
+    const stepFromFingers = (fingerDx: number) => goTo(current() + (fingerDx > 0 ? 1 : -1));
+
+    // touch: decide as soon as the intent is clear (no waiting for the finger to lift);
+    // one touch = one frequency; vertical scrolling and pinch zoom stay with the browser
+    let sx = 0;
+    let sy = 0;
+    let swiping = false;
+    let swallowClick = false;
+    // the echo chamber has its own gestures: a swipe that starts in there never tunes
+    const inChamber = (e: Event) => (e.target as Element | null)?.closest?.('[data-ec]') != null;
+    root.addEventListener('pointerdown', (e) => {
+      swallowClick = false;
+      if (inChamber(e)) return;
+      if (e.pointerType === 'mouse' || !tuned || !e.isPrimary) return;
+      swiping = true;
+      sx = e.clientX;
+      sy = e.clientY;
+    });
+    root.addEventListener('pointercancel', () => (swiping = false)); // the browser took it: a scroll or a zoom
+    root.addEventListener('pointerup', () => (swiping = false));
+    root.addEventListener('pointermove', (e) => {
+      if (!swiping || !e.isPrimary) return;
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      if (Math.abs(dx) >= 28 && Math.abs(dx) > 1.3 * Math.abs(dy)) {
+        swiping = false; // used: the rest of this touch does nothing
+        swallowClick = true; // a swipe that ends on a point is not also a tap on it
+        stepFromFingers(dx);
+      }
+    });
+    root.addEventListener(
+      'click',
+      (e) => {
+        if (!swallowClick) return;
+        swallowClick = false;
+        e.stopPropagation();
+        e.preventDefault();
+      },
+      true,
+    );
+
+    // trackpad: step as soon as a sideways intent is clear, once per gesture.
+    // A gesture is a stream of wheel events; it ends after a short quiet gap. Momentum is the
+    // same stream fading out, so it can never step again. A new swipe during that fade is
+    // recognised by its deltas growing again instead of shrinking.
+    const GAP = 110; // ms of quiet that ends a gesture
+    const INTENT = 22; // px of sideways travel that counts as a swipe
+    let gx = 0; // this gesture's sideways sum
+    let gy = 0;
+    let used = false; // this gesture already stepped
+    let lastT = 0;
+    let lastAbs = 0;
+    let fading = false;
+    root.addEventListener(
+      'wheel',
+      (e) => {
+        if (!tuned || e.ctrlKey || inChamber(e)) return; // ctrl+wheel is pinch-zoom on a trackpad
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? root.clientWidth : 1;
+        const dx = e.deltaX * unit;
+        const dy = e.deltaY * unit;
+        const now = performance.now();
+        const abs = Math.abs(dx);
+        if (now - lastT > GAP) {
+          gx = gy = 0;
+          used = false;
+          fading = false;
+        } else if (used) {
+          if (abs < lastAbs) fading = true;
+          else if (fading && abs > lastAbs + 4 && abs > 6) {
+            // the fade turned into a new push: a fresh, intended swipe
+            gx = gy = 0;
+            used = false;
+            fading = false;
+          }
+        }
+        lastT = now;
+        lastAbs = abs;
+        if (used) return;
+        gx += dx;
+        gy += dy;
+        if (Math.abs(gx) >= INTENT && Math.abs(gx) > 1.3 * Math.abs(gy)) {
+          used = true;
+          // deltaX > 0 means "scroll right". With macOS natural scrolling (the default) that is
+          // fingers moving LEFT. Browsers cannot read that setting, except Safari, which says so.
+          const inverted = (e as WheelEvent & { webkitDirectionInvertedFromDevice?: boolean }).webkitDirectionInvertedFromDevice;
+          const naturalOn = inverted ?? true;
+          stepFromFingers(naturalOn ? -gx : gx);
+        }
+      },
+      { passive: true },
+    );
+
+    // the page now scrolls (02's nights below): the room's label slips under the fixed logo, so it
+    // dissolves on its way up instead of crossing it
+    const topLabel = $<HTMLElement>('.sw__top');
+    // everything else that scrolls up (the words, the receiver, the nights) dissolves in a soft band just
+    // under the logo instead of crossing it; at the top of the page the band is fully clear
+    const logo = document.querySelector<HTMLElement>('.site-header__home');
+    const fadeTop = () => {
+      topLabel.style.setProperty('opacity', String(Math.max(0, 1 - root.scrollTop / 28).toFixed(3)));
+      if (logo) root.style.setProperty('--veil-edge', `${Math.round(logo.getBoundingClientRect().bottom - root.getBoundingClientRect().top)}px`);
+      root.style.setProperty('--veil', String(Math.max(0, 1 - root.scrollTop / 28).toFixed(3)));
+    };
+    root.addEventListener('scroll', fadeTop, { passive: true });
+    fadeTop();
+
+    layout();
+    document.fonts?.ready.then(layout);
+    new ResizeObserver(() => {
+      layout();
+      if (sel >= 0) setTint(target >= 0 ? target : sel);
+    }).observe(root);
+    addEventListener('pagehide', () => {
+      cancelAnimationFrame(moveRaf);
+      cancelAnimationFrame(waveRaf);
+      clearTimeout(stageTimer);
+      clearTimeout(readyTimer);
+      clearTimeout(statusTimer);
+      clearTimeout(arriveTimer);
+      clearTimeout(discoverTimer);
+    });
+    // back/forward cache: a page brought back from history starts a new visit, like opening it again
+    addEventListener('pageshow', (e) => {
+      if (e.persisted) location.reload();
+    });
+  }
+</script>
+
+<style>
+  .sw {
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --edge: clamp(1rem, 3vw, 2rem);
+    position: relative;
+    height: 100vh;
+    height: 100dvh;
+    /* the room fits one screen where it can; a small screen may scroll to read the stage */
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
+    /* the veil under the fixed logo (set while scrolling; 1 = clear) */
+    --veil: 1;
+    --veil-edge: 4rem;
+    -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / var(--veil)) var(--veil-edge), #000 calc(var(--veil-edge) + 28px));
+    mask-image: linear-gradient(to bottom, rgb(0 0 0 / var(--veil)) var(--veil-edge), #000 calc(var(--veil-edge) + 28px));
+  }
+
+  /* night air: lavender haze low in the room, a breath of aqua where you tune in */
+  .sw__ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 100%, rgb(180 167 214 / 0.09) 0%, transparent 70%),
+      radial-gradient(ellipse 30% 24% at 16% 74%, rgb(133 224 212 / 0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 50% 36%, rgb(180 167 214 / 0.045) 0%, transparent 70%);
+    animation: fade-in 2.4s var(--ease-drift) both;
+  }
+
+  .sw__tint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 560ms var(--ease-drift);
+  }
+
+  .sw__tint.is-on {
+    opacity: 1;
+  }
+
+  /* the first screen's light, mirrored just below it (so the edge meets itself exactly) and fading out */
+  .sw__below {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 100%;
+    pointer-events: none;
+    transform: scaleY(-1);
+    /* its own layer, painted once with its mask: while scrolling fast it moves with the light above
+       instead of being re-painted tile by tile (a half-painted tile could show as a brief straight edge) */
+    will-change: transform;
+    /* in its own (flipped) space: strongest at the seam, gone ~70 % of a screen further down */
+    -webkit-mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.8) 14%, rgb(0 0 0 / 0.42) 34%, rgb(0 0 0 / 0.12) 55%, transparent 72%);
+    mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.8) 14%, rgb(0 0 0 / 0.42) 34%, rgb(0 0 0 / 0.12) 55%, transparent 72%);
+  }
+
+  .sw__grooves {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    animation: fade-in 2.6s 400ms var(--ease-drift) both;
+  }
+
+  .sw__grooves :global(.sw__ring) {
+    fill: none;
+    stroke: var(--color-cosmic-lavender);
+    stroke-width: 0.8;
+    stroke-linecap: round;
+  }
+
+  .sw__groove {
+    fill: none;
+    stroke: var(--color-cosmic-lavender);
+    stroke-opacity: 0.5;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+  }
+
+  /* where the wave has been: a soft lavender line that stays */
+  .sw__trace {
+    fill: none;
+    stroke: var(--color-cosmic-lavender);
+    stroke-opacity: 0.55;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+
+  .sw__wave {
+    fill: none;
+    stroke: var(--color-cosmic-lavender);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-dasharray: 0.16 2;
+    stroke-dashoffset: 0.16;
+    transition: opacity 400ms;
+    opacity: 0;
+  }
+
+  .sw__wave--glow {
+    stroke-width: 8;
+    stroke-opacity: 0.55;
+  }
+
+  .sw__head {
+    fill: var(--color-stardust);
+    opacity: 0;
+    filter: drop-shadow(0 0 6px rgb(180 167 214 / 0.9));
+    transition: opacity 400ms;
+  }
+
+  .is-sending .sw__wave,
+  .is-sending .sw__head {
+    opacity: 1;
+  }
+
+  /* a short aqua light behind the travelling star, gone when it settles */
+  .sw__trail {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 0 2;
+    opacity: 0;
+    filter: drop-shadow(0 0 4px rgb(133 224 212 / 0.6));
+    transition: opacity 260ms var(--ease-cosmic);
+  }
+
+  .is-moving .sw__trail {
+    opacity: 0.32;
+    transition-duration: 80ms;
+  }
+
+  .sw__top {
+    position: absolute;
+    inset: 0 0 auto 0;
+    padding-top: calc(var(--safe-t) + var(--space-5) + 2.15rem);
+    padding-left: max(var(--page-gutter), var(--safe-l));
+    pointer-events: none;
+  }
+
+  .sw__top .label {
+    margin: 0;
+  }
+
+  /* ───────── the words, in the open middle of the room ───────── */
+  .sw__words {
+    position: absolute;
+    inset: 0 0 auto 0;
+    padding: calc(var(--safe-t) + clamp(7.5rem, 22vh, 13rem)) var(--page-gutter) 0;
+    text-align: center;
+  }
+
+  .sw__eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-distant-stars);
+    animation: fade-in 1.8s 300ms var(--ease-drift) both;
+  }
+
+  .sw__title {
+    margin-top: var(--space-4);
+    font-family: var(--font-heading);
+    font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5.25rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    animation: fade-in 2s 550ms var(--ease-drift) both;
+  }
+
+  .sw__line {
+    margin-top: var(--space-4);
+    font-size: clamp(1.3rem, 1.05rem + 1vw, 1.9rem);
+    line-height: 1.3;
+    color: var(--warm);
+    text-wrap: balance;
+    animation: fade-in 2s 850ms var(--ease-drift) both;
+  }
+
+  /* ───────── the mint star you tune in from ───────── */
+  .sw__tune {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 12;
+    display: grid;
+    justify-items: center;
+    gap: 0.55rem;
+    /* centre the star itself on point 01 */
+    transform: translate(-50%, -1.1rem);
+    padding: 0.35rem 0.6rem 0.5rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    animation: fade-in 2s 1200ms var(--ease-drift) both;
+    transition:
+      opacity 500ms var(--ease-cosmic),
+      visibility 0s 500ms;
+  }
+
+  /* once tuning starts, the travelling star takes over and the button leaves */
+  .is-started .sw__tune {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .sw__star {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1.35rem;
+    line-height: 1;
+    text-shadow:
+      0 0 8px var(--accent-glow),
+      0 0 18px var(--accent-glow);
+  }
+
+  /* a slow breath of aqua around the star, inviting a touch */
+  .sw__star::before {
+    content: '';
+    position: absolute;
+    inset: -1.1rem;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(133 224 212 / 0.2), transparent);
+    animation: sw-breathe 4.2s ease-in-out infinite;
+  }
+
+  @keyframes sw-breathe {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.9);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+  }
+
+  .sw__tune-label {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+    border-radius: var(--radius-pill);
+    background: rgb(9 13 26 / 0.55);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    white-space: nowrap;
+    transition:
+      background var(--dur-base) var(--ease-cosmic),
+      border-color var(--dur-base) var(--ease-cosmic);
+  }
+
+  @media (hover: hover) {
+    .sw__tune:hover .sw__tune-label {
+      border-color: var(--accent);
+      background: var(--accent-faint);
+    }
+  }
+
+  .sw__tune:active .sw__star {
+    transform: scale(0.9);
+  }
+
+  .sw__tune:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .sw__tune:focus-visible .sw__tune-label {
+    box-shadow: var(--focus-ring);
+  }
+
+  /* ───────── the five receiving points ───────── */
+  .sw__points {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  /* a 44 px target whose dot sits exactly on the groove; the number floats above it */
+  .sw__pt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    grid-template-rows: 1.4rem 44px;
+    justify-items: center;
+    align-items: center;
+    width: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-distant-stars);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--tracking-mono);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transform: translate(-50%, calc(-1.4rem - 22px));
+  }
+
+  .sw__points[inert] .sw__pt {
+    pointer-events: none;
+    cursor: default;
+  }
+
+  .sw__pt-num {
+    align-self: end;
+    opacity: 0;
+    transition:
+      opacity 700ms var(--ease-cosmic),
+      color 800ms var(--ease-drift); /* leaving: aqua drifts back to quiet */
+  }
+
+  .sw__pt-dot {
+    position: relative;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-stardust);
+    opacity: 0.22;
+    transition:
+      opacity 700ms var(--ease-cosmic),
+      background-color 600ms var(--ease-drift); /* the star leaves: its dot comes softly back */
+  }
+
+  /* focus is a ring; selection is the aqua star + aqua number, so the two never look alike */
+  .sw__pt-dot::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+  }
+
+  .sw__pt:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .sw__pt:focus-visible .sw__pt-dot::after {
+    box-shadow: var(--focus-ring);
+  }
+
+  .sw__pt.is-lit .sw__pt-num {
+    opacity: 1;
+  }
+
+  .sw__pt.is-lit .sw__pt-dot {
+    opacity: 0.7;
+  }
+
+  /* arriving: the number brightens with the signal, not before */
+  .sw__pt.is-here .sw__pt-num {
+    color: var(--accent);
+    transition:
+      opacity 700ms var(--ease-cosmic),
+      color var(--here-in, 900ms) var(--ease-drift) var(--found-at, 750ms);
+  }
+
+  /* the star covers this point: its dot melts away (the focus ring can still show) */
+  .sw__pt.is-occupied .sw__pt-dot {
+    opacity: 1;
+    background-color: transparent;
+    transition:
+      opacity 0s linear 320ms,
+      background-color 320ms var(--ease-drift);
+  }
+
+  @media (hover: hover) {
+    .sw__pt:hover .sw__pt-num {
+      color: var(--text);
+    }
+
+    .sw__pt:hover .sw__pt-dot {
+      opacity: 1;
+    }
+  }
+
+  /* ───────── the aqua star: the selected marker that travels the groove ───────── */
+  .sw__marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 9;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms var(--ease-cosmic);
+  }
+
+  .is-started .sw__marker {
+    opacity: 1;
+  }
+
+  .sw__mstar,
+  .sw__halo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+  }
+
+  .sw__mstar {
+    font-size: 1.2rem;
+    line-height: 1;
+    color: var(--accent);
+    text-shadow:
+      0 0 8px var(--accent-glow),
+      0 0 18px var(--accent-glow);
+  }
+
+  .sw__mstar::before {
+    content: '';
+    position: absolute;
+    inset: -0.9rem;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(133 224 212 / 0.18), transparent);
+  }
+
+  .sw__halo {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  /* ───────── the receiver: which frequency, and its stage ───────── */
+  /* the receiver itself never fades: each line inside reveals on its own */
+  .sw__receiver {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 7;
+    display: grid;
+    justify-items: center;
+    padding: 0 var(--page-gutter) 5.5rem;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .sw__count,
+  .sw__name,
+  .sw__sig,
+  .sw__empty {
+    opacity: 0;
+  }
+
+  /* ‹ › and the swipe hint arrive once with the first signal, then simply stay */
+  .sw__step,
+  .sw__swipe {
+    visibility: hidden;
+  }
+
+  .is-tuned .sw__step,
+  .is-tuned .sw__swipe {
+    visibility: visible;
+    animation: fade-in 900ms var(--ease-drift) both;
+  }
+
+  .sw__now-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 15rem) 44px;
+    align-items: center;
+    gap: 0.25rem;
+    pointer-events: auto;
+  }
+
+  .sw__now p {
+    margin: 0;
+  }
+
+  .sw__count {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-distant-stars);
+  }
+
+  .sw__name {
+    margin-top: 0.3rem !important;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-cosmic-lavender);
+    text-shadow: 0 0 12px rgb(180 167 214 / 0.35);
+    text-wrap: balance;
+  }
+
+  .sw__status {
+    margin-top: 0.3rem !important;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--accent);
+  }
+
+  /* both messages share one cell, so the line keeps its size and nothing below it moves */
+  .sw__status {
+    display: grid;
+    justify-items: center;
+  }
+
+  .sw__st {
+    grid-area: 1 / 1;
+    opacity: 0;
+    white-space: nowrap;
+    transition: opacity 900ms var(--ease-drift);
+  }
+
+  .sw__st--search {
+    color: var(--color-distant-stars);
+  }
+
+  /* "finding" waits a breath so it doesn't compete with the old words dissolving */
+  [data-state='search'] .sw__st--search {
+    opacity: 1;
+    transition: opacity var(--find-in, 800ms) var(--ease-drift) var(--find-delay, 200ms);
+  }
+
+  /* sequential, never a crossfade: only one message is ever visible.
+     searching → found: "finding" leaves first (90 ms), then "signal found" arrives slowly */
+  [data-state='found'] .sw__st--search {
+    transition: opacity var(--find-out, 700ms) var(--ease-drift);
+  }
+
+  /* one greeting per ritual: signal found the first time, hello again after that */
+  [data-ritual='first'] .sw__st--hello,
+  [data-ritual='return'] .sw__st--signal {
+    visibility: hidden;
+  }
+
+  /* a return travels in silence: no "finding" (if one was showing, it simply dissolves) */
+  [data-ritual='return'] [data-state='search'] .sw__st--search {
+    opacity: 0;
+    transition: opacity 700ms var(--ease-drift);
+  }
+
+  /* starlight, not neon: a thin glow from inside the letters, rising with them */
+  .sw__st--found {
+    text-shadow: 0 0 7px rgb(133 224 212 / 0.32);
+  }
+
+  [data-state='found'] .sw__st--found {
+    opacity: 1;
+    transition: opacity var(--found-in, 1480ms) var(--ease-drift) var(--found-at, 750ms);
+  }
+
+  /* fading out: the letters dim first while their light lingers, then everything dissolves */
+  /* the letters and ✦ fade on their own now; the line itself only closes once both are dark */
+  [data-state='idle'] .sw__st--found {
+    color: transparent;
+    text-shadow: 0 0 7px rgb(133 224 212 / 0);
+    transition:
+      color var(--found-dim, 950ms) var(--ease-drift),
+      text-shadow var(--found-glow-out, 1200ms) var(--ease-drift),
+      opacity 0s linear var(--last-light, 1500ms);
+  }
+
+  /* a new tune while "signal found" is showing or fading: it goes at once, no 600 ms fade */
+  [data-state='search'] .sw__st--found {
+    transition: none;
+  }
+
+  /* three small lights passing a signal along, left to right; the words stay still */
+  .sw__dots span {
+    opacity: 0.35;
+  }
+
+  [data-state='search'] .sw__dots span {
+    animation: sw-dot 1.08s ease-in-out infinite;
+  }
+
+  [data-state='search'] .sw__dots span:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  [data-state='search'] .sw__dots span:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes sw-dot {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    35% {
+      opacity: 1;
+    }
+  }
+
+  /* ✦ is the brightest point of the line: a far star answering back, twice.
+     Its halo widens and narrows with its light (text-shadow only: no scale, spin or particles).
+     Pulse 1 (clear) 0–700 ms · rest · pulse 2 (softer) 1500–2200 ms, once per signal found */
+  .sw__glint {
+    opacity: 0.88; /* its resting light, so nothing jumps when the pulses end */
+    color: color-mix(in oklab, var(--color-aqua-splash) 78%, white);
+    text-shadow:
+      0 0 2px rgb(133 224 212 / 0.66),
+      0 0 7px rgb(133 224 212 / 0.36);
+  }
+
+  /* the last little light: ✦ starts dimming with the letters but more slowly. When the
+     letters' light is gone (1.2 s) it still holds ~17%, then melts away over 300 ms. Always falling, never brighter */
+  [data-state='idle'] .sw__glint {
+    animation: sw-last-light var(--last-light, 1500ms) linear both;
+  }
+
+  @keyframes sw-last-light {
+    0% {
+      opacity: 0.88;
+      text-shadow:
+        0 0 2px rgb(133 224 212 / 0.66),
+        0 0 7px rgb(133 224 212 / 0.36);
+      animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+    }
+    80% {
+      opacity: 0.17;
+      text-shadow:
+        0 0 2px rgb(133 224 212 / 0.4),
+        0 0 8px rgb(133 224 212 / 0.24);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    100% {
+      opacity: 0;
+      text-shadow:
+        0 0 2px rgb(133 224 212 / 0),
+        0 0 9px rgb(133 224 212 / 0);
+    }
+  }
+
+  [data-state='found'] .sw__glint {
+    animation: sw-answer 2200ms var(--ease-drift) var(--pulse-at, 1150ms) 1 both;
+  }
+
+  /* returning signal: ✦ answers once (the first, clearer pulse) */
+  [data-ritual='return'] [data-state='found'] .sw__glint {
+    animation: sw-answer 2200ms var(--ease-drift) var(--pulse-at, 700ms) 1 both;
+    animation-duration: 1400ms;
+    animation-name: sw-answer-once;
+  }
+
+  @keyframes sw-answer-once {
+    0%,
+    70%,
+    100% {
+      opacity: 0.88;
+      text-shadow:
+        0 0 2px rgb(133 224 212 / 0.66),
+        0 0 7px rgb(133 224 212 / 0.36),
+        0 0 7px rgb(133 224 212 / 0);
+    }
+    30% {
+      opacity: 1;
+      text-shadow:
+        0 0 3px rgb(232 255 252 / 1),
+        0 0 10px rgb(133 224 212 / 0.82),
+        0 0 21px rgb(133 224 212 / 0.46);
+    }
+  }
+
+  @keyframes sw-answer {
+    0%,
+    32%,
+    68%,
+    100% {
+      opacity: 0.88;
+      text-shadow:
+        0 0 2px rgb(133 224 212 / 0.66),
+        0 0 7px rgb(133 224 212 / 0.36),
+        0 0 7px rgb(133 224 212 / 0);
+    }
+    14% {
+      opacity: 1;
+      text-shadow:
+        0 0 3px rgb(232 255 252 / 1),
+        0 0 10px rgb(133 224 212 / 0.82),
+        0 0 21px rgb(133 224 212 / 0.46);
+    }
+    82% {
+      opacity: 1;
+      text-shadow:
+        0 0 3px rgb(232 255 252 / 0.82),
+        0 0 8px rgb(133 224 212 / 0.57),
+        0 0 15px rgb(133 224 212 / 0.3);
+    }
+  }
+
+  .sw__step {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-distant-stars);
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+      color var(--dur-base) var(--ease-cosmic),
+      opacity var(--dur-base) var(--ease-cosmic);
+  }
+
+  .sw__step:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .sw__step:not(:disabled):hover {
+      color: var(--accent);
+    }
+  }
+
+  .sw__step:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .sw__swipe {
+    display: none;
+    margin: 0.35rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-distant-stars);
+    opacity: 0.75;
+  }
+
+  @media (pointer: coarse) {
+    .sw__swipe {
+      display: block;
+    }
+  }
+
+  .sw__stage {
+    max-width: 34rem;
+    margin-top: clamp(0.75rem, 2.4vh, 1.75rem);
+    pointer-events: auto;
+  }
+
+  .sw__sig {
+    margin: 0;
+    font-size: clamp(1.25rem, 1rem + 1.1vw, 1.9rem);
+    line-height: 1.3;
+    color: var(--warm);
+    text-shadow: 0 0 24px rgb(242 198 182 / 0.22);
+    text-wrap: balance;
+  }
+
+  .sw__empty {
+    margin: 0.85rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    line-height: 1.6;
+    color: var(--color-distant-stars);
+    text-wrap: balance;
+  }
+
+  /* ───────── live frequencies: the light and the ring ───────── */
+  .sw__peach,
+  .sw__echo {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    pointer-events: none;
+  }
+
+  .sw__echo {
+    fill: none;
+    stroke: var(--color-cosmic-lavender);
+    stroke-width: 1.1;
+  }
+
+  /* ───────── back to origin, same as the other rooms ───────── */
+  .sw__back {
+    position: fixed;
+    left: calc(var(--safe-l) + var(--edge));
+    bottom: calc(var(--safe-b) + clamp(0.9rem, 3vh, 1.75rem));
+    z-index: 30;
+  }
+
+  .ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 38px;
+    padding: 0 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: rgb(9 13 26 / 0.45);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    text-decoration: none;
+    transition:
+      color var(--dur-base) var(--ease-cosmic),
+      border-color var(--dur-base) var(--ease-cosmic);
+  }
+
+  .ctrl:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .ctrl:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* phones held sideways: little height, so the words move up and "tune in" sits beside the star */
+  @media (max-height: 520px) {
+    .sw__top {
+      display: none;
+    }
+
+    .sw__words {
+      padding-top: calc(var(--safe-t) + 3.25rem);
+    }
+
+    .sw__sig {
+      font-size: clamp(1.15rem, 1rem + 1vw, 1.5rem);
+    }
+
+    .sw__tune {
+      grid-auto-flow: column;
+      align-items: center;
+      gap: 0.75rem;
+      transform: translate(-1.35rem, -50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sw *,
+    .sw__ambient,
+    .sw__star::before {
+      animation: none !important;
+    }
+
+    .sw__tint,
+    .sw__receiver,
+    .sw__marker,
+    .sw__pt-num,
+    .sw__pt-dot {
+      transition-duration: 120ms;
+    }
+
+    /* the status still says what is happening, it just changes without fading */
+    .sw__st {
+      transition: none !important;
+    }
+
+    [data-freq='live-frequencies'] .sw__peach {
+      opacity: 1;
+    }
+  }
+</style>
