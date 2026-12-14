@@ -29,7 +29,7 @@ export const DECK_AT_KEY = 'mintraverse.deck.at';
  * The star's timeline, in ms after the tap (brief §04 C, stretched to 4.3s in review:
  * no hurry home, the rabbit gets a moment to be glad). Opacity only, ease-in-out.
  */
-const T = { glow: 300, fold: 500, hush: 2000, welcome: 2600, leave: 3900, travel: 4300 };
+const T = { glow: 300, fold: 500, hush: 2300, welcome: 2800, leave: 3900, travel: 4300 };
 const VERIFY_MS = 800;
 
 export function mountClearance() {
@@ -308,24 +308,24 @@ export function mountClearance() {
       dlg.classList.add('is-glowing');
       el.statusText.textContent = '✦ clearance granted.';
     });
-    // 500–1000: everything about asking fades and the panel folds
+    // 500–850: everything about asking fades and the panel folds
     later(T.fold, () => {
       if (el.request.contains(document.activeElement)) el.star.focus({ preventScroll: true });
       el.request.inert = true; // nothing left to ask for
       el.back.tabIndex = -1;
       dlg.classList.add('is-granted');
     });
-    // 1000–2000: the panel has settled; a full second to read the old whisper
-    // 2000–2600: then it fades away
+    // 850–2300: the panel has settled; time to read the old whisper
+    // 2300–2800: then it fades away
     later(T.hush, () => el.whisper.classList.add('is-swapping'));
-    // 2600–3200: welcome home appears, the light under the moon grows
+    // 2800–3300: welcome home appears, the light under the moon grows
     later(T.welcome, () => {
       el.whisper.textContent = 'welcome home, mintra.';
       dlg.classList.add('is-welcome');
       el.whisper.classList.remove('is-swapping');
       say('clearance granted. welcome home, mintra.');
     });
-    // 3200–3900: a moment to read it. 3900–4300: the panel fades into the room
+    // 3300–3900: a moment to read it. 3900–4300: the panel fades into the room
     later(T.leave, () => dlg.classList.add('is-leaving'));
     later(T.travel, () => travel(r));
   });

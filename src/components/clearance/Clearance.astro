@@ -474,8 +474,8 @@ const config = clearanceClientConfig();
     line-height: 1.75rem; /* the same in both voices: the welcome never nudges the panel */
     color: var(--text-secondary);
     transition:
-      opacity 600ms ease-in-out,
-      margin-top 400ms ease-in-out 100ms;
+      opacity 500ms ease-in-out,
+      margin-top 350ms ease-in-out;
   }
 
   /* the old whisper leaves and the welcome arrives by opacity alone, no movement */
@@ -588,7 +588,7 @@ const config = clearanceClientConfig();
   /* as the welcome appears, the mint light under the moon grows a little: the rabbit is glad */
   .clr.is-welcome .mr__moon {
     filter: drop-shadow(0 0 3px rgb(133 224 212 / 0.85)) drop-shadow(0 3px 6px rgb(133 224 212 / 0.55));
-    transition: filter 600ms ease-in-out;
+    transition: filter 500ms ease-in-out;
   }
 
   /* then the whole panel fades into the room */
@@ -602,8 +602,8 @@ const config = clearanceClientConfig();
     display: grid;
     grid-template-rows: 1fr;
     transition:
-      opacity 350ms ease-in-out,
-      grid-template-rows 400ms ease-in-out 100ms;
+      opacity 300ms ease-in-out,
+      grid-template-rows 350ms ease-in-out;
   }
 
   .clr__request-in {
