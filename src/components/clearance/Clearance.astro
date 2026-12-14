@@ -609,6 +609,9 @@ const config = clearanceClientConfig();
   .clr__request-in {
     min-height: 0;
     overflow: hidden;
+    /* room at the sides for focus rings, so the code field's ring is not clipped by the fold */
+    padding-inline: 6px;
+    margin-inline: -6px;
   }
 
   .clr.is-granted .clr__request {
