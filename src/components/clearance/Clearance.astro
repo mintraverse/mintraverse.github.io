@@ -34,7 +34,7 @@ const config = clearanceClientConfig();
         <p class="clr__body">
           your current clearance does not include this destination.
           <br />
-          to request access, contact the keeper of this universe.
+          to request access, contact <span class="clr__keeper">mintra</span>{' '}<span class="clr__keeper-dot" aria-hidden="true">·</span>{' '}keeper of this universe.
         </p>
 
         <p class="clr__send">
@@ -262,6 +262,14 @@ const config = clearanceClientConfig();
     font-size: 0.86rem;
     line-height: 1.6;
     color: var(--text-secondary);
+  }
+
+  .clr__keeper {
+    color: var(--color-aqua-splash);
+  }
+
+  .clr__keeper-dot {
+    color: var(--color-distant-stars);
   }
 
   .clr__send {
