@@ -34,7 +34,7 @@ const config = clearanceClientConfig();
         <p class="clr__body">
           your current clearance does not include this destination.
           <br />
-          to request access, contact <span class="clr__keeper">mintra</span>{' '}<span class="clr__keeper-dot" aria-hidden="true">·</span>{' '}the universe keeper.
+          to request access, contact <span class="clr__keeper">mintra</span>{' '}<span class="clr__keeper-dot" aria-hidden="true">·</span>{' '}<span class="clr__nowrap">the universe keeper.</span>
         </p>
 
         <p class="clr__send">
@@ -471,16 +471,24 @@ const config = clearanceClientConfig();
     font-family: var(--font-poetic);
     font-style: italic;
     font-size: 1.05rem;
+    line-height: 1.75rem; /* the same in both voices: the welcome never nudges the panel */
     color: var(--text-secondary);
-    transition: opacity 340ms var(--ease-cosmic);
+    transition:
+      opacity 600ms ease-in-out,
+      margin-top 400ms ease-in-out 100ms;
   }
 
+  /* the old whisper leaves and the welcome arrives by opacity alone, no movement */
   .clr__whisper.is-swapping {
     opacity: 0;
   }
 
-  .clr.is-granted .clr__whisper {
+  .clr.is-welcome .clr__whisper {
     color: var(--color-aqua-splash);
+  }
+
+  .clr__nowrap {
+    white-space: nowrap;
   }
 
   .clr__foot {
@@ -554,7 +562,7 @@ const config = clearanceClientConfig();
   /* it remembers her: one soft champagne twinkle, gentler than a falling star */
   .clr.is-twinkling .clr__star svg {
     fill: #f3e3c3;
-    animation: clr-twinkle 520ms var(--ease-cosmic);
+    animation: clr-twinkle 400ms ease-in-out;
   }
 
   .clr.is-glowing .clr__star svg {
@@ -572,6 +580,21 @@ const config = clearanceClientConfig();
   .clr.is-glowing .mr__moon {
     stroke: var(--color-aqua-splash);
     filter: drop-shadow(0 0 3px rgb(133 224 212 / 0.75));
+    transition:
+      stroke 400ms ease-in-out,
+      filter 400ms ease-in-out;
+  }
+
+  /* as the welcome appears, the mint light under the moon grows a little: the rabbit is glad */
+  .clr.is-welcome .mr__moon {
+    filter: drop-shadow(0 0 3px rgb(133 224 212 / 0.85)) drop-shadow(0 3px 6px rgb(133 224 212 / 0.55));
+    transition: filter 600ms ease-in-out;
+  }
+
+  /* then the whole panel fades into the room */
+  .clr.is-leaving .clr__panel {
+    opacity: 0;
+    transition: opacity 400ms ease-in-out;
   }
 
   /* granted: everything about asking fades, then folds away, leaving room for the welcome */
@@ -579,8 +602,8 @@ const config = clearanceClientConfig();
     display: grid;
     grid-template-rows: 1fr;
     transition:
-      opacity 360ms var(--ease-cosmic),
-      grid-template-rows 480ms var(--ease-cosmic) 220ms;
+      opacity 350ms ease-in-out,
+      grid-template-rows 400ms ease-in-out 100ms;
   }
 
   .clr__request-in {
@@ -604,7 +627,7 @@ const config = clearanceClientConfig();
 
   /* the way back fades too (Escape and the space around the panel still turn back) */
   .clr__back {
-    transition: opacity 360ms var(--ease-cosmic);
+    transition: opacity 350ms ease-in-out;
   }
 
   .clr.is-granted .clr__back {
@@ -614,16 +637,19 @@ const config = clearanceClientConfig();
 
   .clr.is-granted .clr__foot {
     border-top-color: transparent;
-    transition: border-color 360ms var(--ease-cosmic);
+    transition: border-color 350ms ease-in-out;
   }
 
   .clr.is-wiggling .mr__ear--wiggle {
-    animation: clr-ear 180ms var(--ease-cosmic);
+    animation: clr-ear 360ms ease-in-out;
   }
 
   @keyframes clr-ear {
-    50% {
+    30% {
       transform: rotate(-16deg);
+    }
+    65% {
+      transform: rotate(6deg);
     }
   }
 
@@ -727,8 +753,17 @@ const config = clearanceClientConfig();
       animation: none;
     }
 
-    .clr.is-glowing .mr__moon {
+    .clr.is-glowing .mr__moon,
+    .clr.is-welcome .mr__moon {
       filter: none;
+    }
+
+    .clr.is-glowing .mr__moon,
+    .clr.is-welcome .mr__moon,
+    .clr.is-leaving .clr__panel,
+    .clr__back,
+    .clr.is-granted .clr__foot {
+      transition: none !important;
     }
   }
 </style>

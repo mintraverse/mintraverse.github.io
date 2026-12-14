@@ -25,8 +25,11 @@ interface Config {
 /** read once by the destination deck on the home page, to come back to the same card */
 export const DECK_AT_KEY = 'mintraverse.deck.at';
 
-/** the star's timeline, in ms after the tap (brief §04 C, stretched so the request can fade first and the welcome can be read) */
-const T = { ear: 150, glow: 330, fade: 450, welcome: 1000, travel: 2300 };
+/**
+ * The star's timeline, in ms after the tap (brief §04 C, stretched to 3.2s in review:
+ * no hurry home, the rabbit gets a moment to be glad). Opacity only, ease-in-out.
+ */
+const T = { glow: 300, fold: 500, hush: 900, welcome: 1500, leave: 2800, travel: 3200 };
 const VERIFY_MS = 800;
 
 export function mountClearance() {
@@ -194,7 +197,7 @@ export function mountClearance() {
     el.statusText.textContent = 'clearance required';
     el.whisper.textContent = WHISPER;
     el.whisper.classList.remove('is-swapping');
-    dlg.classList.remove('is-granted', 'is-glowing', 'is-wiggling', 'is-twinkling', 'is-welcome');
+    dlg.classList.remove('is-granted', 'is-glowing', 'is-wiggling', 'is-twinkling', 'is-welcome', 'is-leaving');
     el.request.inert = false;
     el.back.tabIndex = 0;
     resetForm();
@@ -297,36 +300,32 @@ export function mountClearance() {
     stopTimers();
     resetForm();
     const r = room;
-    dlg.classList.add('is-twinkling');
-    later(520, () => dlg.classList.remove('is-twinkling'));
-    later(T.ear, () => {
-      dlg.classList.add('is-wiggling');
-      later(180, () => dlg.classList.remove('is-wiggling'));
-    });
+    // 0–400: the star twinkles champagne, the ear wiggles
+    dlg.classList.add('is-twinkling', 'is-wiggling');
+    later(400, () => dlg.classList.remove('is-twinkling', 'is-wiggling'));
+    // 300–700: the moon glows mint
     later(T.glow, () => {
       dlg.classList.add('is-glowing');
       el.statusText.textContent = '✦ clearance granted.';
     });
-    later(T.fade, () => {
+    // 500–1000: everything about asking fades and the panel folds
+    later(T.fold, () => {
       if (el.request.contains(document.activeElement)) el.star.focus({ preventScroll: true });
       el.request.inert = true; // nothing left to ask for
       el.back.tabIndex = -1;
       dlg.classList.add('is-granted');
     });
+    // 900–1500: the old whisper fades away
+    later(T.hush, () => el.whisper.classList.add('is-swapping'));
+    // 1500–2100: welcome home appears, the light under the moon grows
     later(T.welcome, () => {
-      if (reduce.matches) {
-        el.whisper.textContent = 'welcome home, mintra.';
-          dlg.classList.add('is-welcome');
-      } else {
-        el.whisper.classList.add('is-swapping');
-        later(170, () => {
-          el.whisper.textContent = 'welcome home, mintra.';
-          dlg.classList.add('is-welcome');
-          el.whisper.classList.remove('is-swapping');
-        });
-      }
+      el.whisper.textContent = 'welcome home, mintra.';
+      dlg.classList.add('is-welcome');
+      el.whisper.classList.remove('is-swapping');
       say('clearance granted. welcome home, mintra.');
     });
+    // 2100–2800: a moment to read it. 2800–3200: the panel fades into the room
+    later(T.leave, () => dlg.classList.add('is-leaving'));
     later(T.travel, () => travel(r));
   });
 
