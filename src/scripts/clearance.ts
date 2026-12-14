@@ -1,0 +1,359 @@
+/**
+ * Destination Clearance · the behaviour of the panel (markup: components/clearance/Clearance.astro).
+ *
+ * A playful door, not security. Nothing typed here ever leaves the field: no request, no URL,
+ * no storage, no log. The only thing remembered is which room IDs this tab has cleared
+ * (sessionStorage, or memory when storage is unusable). The six digits never unlock anything;
+ * the moon rabbit does.
+ */
+
+interface Room {
+  id: string;
+  slug: string;
+  title: string;
+  clr: string;
+}
+interface Config {
+  enabled: boolean;
+  gated: string[];
+  key: string;
+  base: string;
+  rooms: Room[];
+  email: string;
+}
+
+/** read once by the destination deck on the home page, to come back to the same card */
+export const DECK_AT_KEY = 'mintraverse.deck.at';
+
+/** the rabbit's timeline, in ms after the tap (brief §04 C) */
+const T = { glow: 120, welcome: 360, travel: 1450 };
+const VERIFY_MS = 800;
+
+export function mountClearance() {
+  const dlg = document.querySelector<HTMLDialogElement>('dialog[data-clr]');
+  if (!dlg) return;
+  const cfg = JSON.parse(dlg.dataset.clrConfig || '{}') as Config;
+  if (!cfg.enabled) return;
+
+  const $ = <T extends Element>(s: string) => dlg.querySelector(s) as T;
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const gated = new Set(cfg.gated);
+
+  const el = {
+    sys: $<HTMLElement>('[data-clr-sys]'),
+    code: $<HTMLElement>('[data-clr-code]'),
+    heading: $<HTMLElement>('[data-clr-heading]'),
+    num: $<HTMLElement>('[data-clr-num]'),
+    room: $<HTMLElement>('[data-clr-room]'),
+    statusText: $<HTMLElement>('[data-clr-status-text]'),
+    mail: $<HTMLAnchorElement>('[data-clr-mail]'),
+    copy: $<HTMLButtonElement>('[data-clr-copy]'),
+    form: $<HTMLFormElement>('[data-clr-form]'),
+    input: $<HTMLInputElement>('[data-clr-input]'),
+    slots: [...dlg.querySelectorAll<HTMLElement>('.clr__slot')],
+    go: $<HTMLButtonElement>('[data-clr-go]'),
+    fb1: $<HTMLElement>('[data-clr-fb1]'),
+    fb2: $<HTMLElement>('[data-clr-fb2]'),
+    whisper: $<HTMLElement>('[data-clr-whisper]'),
+    back: $<HTMLButtonElement>('[data-clr-back]'),
+    rabbit: $<HTMLButtonElement>('[data-clr-rabbit]'),
+    live: $<HTMLElement>('[data-clr-live]'),
+  };
+  const WHISPER = el.whisper.textContent ?? '';
+
+  // ───────── which rooms this tab has cleared ─────────
+  const memory = new Set<string>();
+  const cleared = (): Set<string> => {
+    const out = new Set(memory);
+    try {
+      const v = JSON.parse(sessionStorage.getItem(cfg.key) || '[]');
+      if (Array.isArray(v)) for (const x of v) if (typeof x === 'string' && /^\d{2}$/.test(x)) out.add(x);
+    } catch {
+      /* unusable or broken: memory only */
+    }
+    return out;
+  };
+  /** true when the tab will still know after a reload */
+  const remember = (id: string): boolean => {
+    memory.add(id);
+    try {
+      const next = [...cleared()].sort();
+      sessionStorage.setItem(cfg.key, JSON.stringify(next));
+      return (JSON.parse(sessionStorage.getItem(cfg.key) || '[]') as string[]).includes(id);
+    } catch {
+      return false;
+    }
+  };
+  const needsClearance = (r: Room) => gated.has(r.id) && !cleared().has(r.id);
+
+  const roomFor = (pathname: string): Room | null => {
+    let p = pathname;
+    if (cfg.base && (p === cfg.base || p.startsWith(`${cfg.base}/`))) p = p.slice(cfg.base.length);
+    const first = p.split('/').filter(Boolean)[0];
+    return cfg.rooms.find((r) => r.slug === first) ?? null;
+  };
+
+  // ───────── state ─────────
+  let room: Room | null = null;
+  let mode: 'link' | 'direct' = 'link';
+  let dest = '';
+  let opener: HTMLElement | null = null;
+  let timers: number[] = [];
+  let verifyTimer = 0;
+  let granting = false;
+  let closing = 0;
+
+  const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+  const stopTimers = () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+    clearTimeout(verifyTimer);
+    verifyTimer = 0;
+  };
+
+  const say = (text: string) => {
+    el.live.textContent = '';
+    requestAnimationFrame(() => (el.live.textContent = text));
+  };
+
+  // ───────── the six places ─────────
+  const paintSlots = () => {
+    const v = el.input.value;
+    el.slots.forEach((s, i) => {
+      s.textContent = v[i] ?? '·';
+      s.classList.toggle('is-filled', i < v.length);
+      s.classList.toggle('is-caret', i === v.length);
+    });
+  };
+  el.input.addEventListener('input', () => {
+    const digits = el.input.value.replace(/\D+/g, '').slice(0, 6);
+    if (digits !== el.input.value) el.input.value = digits;
+    if (!verifyTimer) setFeedback('', '');
+    paintSlots();
+  });
+  // keep the caret at the end: the slots always read left to right
+  el.input.addEventListener('select', () => el.input.setSelectionRange(el.input.value.length, el.input.value.length));
+
+  const setFeedback = (line: string, whisper: string, off = false) => {
+    el.fb1.textContent = line;
+    el.fb1.classList.toggle('is-off', off);
+    el.fb2.textContent = whisper;
+  };
+
+  const resetForm = () => {
+    clearTimeout(verifyTimer);
+    verifyTimer = 0;
+    el.input.value = '';
+    el.go.removeAttribute('aria-disabled');
+    setFeedback('', '');
+    paintSlots();
+  };
+
+  el.form.addEventListener('submit', (e) => {
+    e.preventDefault(); // never a native submit, even on Enter
+    if (granting || verifyTimer) return;
+    if (el.input.value.length < 6) {
+      setFeedback('six digits to transmit.', '', true);
+      say('six digits to transmit.');
+      return;
+    }
+    el.go.setAttribute('aria-disabled', 'true');
+    setFeedback('verifying transmission...', '');
+    verifyTimer = window.setTimeout(() => {
+      verifyTimer = 0;
+      el.input.value = '';
+      paintSlots();
+      el.go.removeAttribute('aria-disabled');
+      setFeedback('unrecognised signal.', 'these coordinates lead nowhere.', true);
+      say('unrecognised signal. these coordinates lead nowhere.');
+    }, VERIFY_MS);
+  });
+
+  // ───────── send a transmission ─────────
+  el.copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(cfg.email);
+      el.copy.textContent = 'address copied ✦';
+    } catch {
+      el.copy.textContent = cfg.email; // nothing to copy with: show it, so it can be selected
+    }
+  });
+
+  // ───────── open / close ─────────
+  const fill = (r: Room) => {
+    el.sys.textContent = `0${r.id}`;
+    el.code.textContent = r.clr;
+    el.num.textContent = r.id;
+    el.room.textContent = r.title;
+    el.rabbit.setAttribute('aria-label', `moon rabbit · enter ${r.title}`);
+    const subject = `[mintraverse] clearance request · ${r.clr} · ${r.title}`;
+    el.mail.href = `mailto:${cfg.email}?subject=${encodeURIComponent(subject)}`;
+    el.copy.textContent = 'copy address';
+    el.statusText.textContent = 'clearance required';
+    el.whisper.textContent = WHISPER;
+    el.whisper.classList.remove('is-swapping');
+    dlg.classList.remove('is-granted', 'is-glowing', 'is-wiggling');
+    resetForm();
+  };
+
+  const lockScroll = (on: boolean) => {
+    if (on) root.style.setProperty('--clr-sbw', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
+    root.classList.toggle('clr-open', on);
+  };
+
+  function open(r: Room, how: 'link' | 'direct', href = '', from: HTMLElement | null = null) {
+    clearTimeout(closing);
+    stopTimers();
+    granting = false;
+    room = r;
+    mode = how;
+    dest = href;
+    opener = from;
+    fill(r);
+    if (!dlg!.open) dlg!.showModal();
+    lockScroll(true);
+    void dlg!.offsetWidth; // start the fade from the closed look, without waiting a frame
+    dlg!.classList.add('is-open');
+    el.heading.focus({ preventScroll: true }); // the heading, never the field: no keyboard pops up by itself
+  }
+
+  /** shut the panel without going anywhere */
+  function shut() {
+    stopTimers();
+    granting = false;
+    dlg!.classList.remove('is-open');
+    const done = () => {
+      if (dlg!.open) dlg!.close();
+      lockScroll(false);
+      resetForm();
+      opener?.focus({ preventScroll: true });
+      opener = null;
+      room = null;
+    };
+    clearTimeout(closing);
+    if (reduce.matches) done();
+    else closing = window.setTimeout(done, 240);
+  }
+
+  /** the visitor turns back */
+  function turnBack() {
+    if (mode === 'direct' && room) {
+      // a room's own URL: back home, to the same card, replacing this entry so Back never loops here
+      stopTimers();
+      try {
+        sessionStorage.setItem(DECK_AT_KEY, room.slug);
+      } catch {
+        /* the deck simply starts at the first card */
+      }
+      location.replace(`${cfg.base}/#destinations`);
+      return;
+    }
+    shut();
+  }
+
+  el.back.addEventListener('click', turnBack);
+  dlg.addEventListener('cancel', (e) => {
+    e.preventDefault(); // Escape: our own close, with the same rules
+    turnBack();
+  });
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) turnBack(); // the dimmed space around the panel
+  });
+
+  // ───────── the moon rabbit ─────────
+  el.rabbit.addEventListener('click', () => {
+    if (!room || granting) return;
+    granting = true;
+    stopTimers();
+    resetForm();
+    const r = room;
+    dlg.classList.add('is-wiggling');
+    later(180, () => dlg.classList.remove('is-wiggling'));
+    later(T.glow, () => {
+      dlg.classList.add('is-glowing', 'is-granted');
+      el.statusText.textContent = '✦ clearance granted.';
+    });
+    later(T.welcome, () => {
+      if (reduce.matches) {
+        el.whisper.textContent = 'welcome home, mintra.';
+      } else {
+        el.whisper.classList.add('is-swapping');
+        later(170, () => {
+          el.whisper.textContent = 'welcome home, mintra.';
+          el.whisper.classList.remove('is-swapping');
+        });
+      }
+      say('clearance granted. welcome home, mintra.');
+    });
+    later(T.travel, () => travel(r));
+  });
+
+  function travel(r: Room) {
+    const kept = remember(r.id); // only now: the journey is really happening
+    if (mode === 'link') {
+      location.assign(dest);
+      return;
+    }
+    // a room's own URL: show it fresh (its own arrival plays), keeping path, query and hash
+    if (kept) {
+      location.reload();
+      return;
+    }
+    // storage refused: reveal in place instead of reloading into the same question
+    root.classList.remove('clr-hold');
+    root.removeAttribute('data-clr-hold');
+    shut();
+  }
+
+  // ───────── every way into a room ─────────
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
+    if (!a || dlg.contains(a) || a.hasAttribute('download')) return;
+    if (a.target && a.target !== '_self') return; // a new tab asks on its own
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    const r = roomFor(url.pathname);
+    if (!r || !needsClearance(r)) return;
+    e.preventDefault();
+    open(r, 'link', url.href, a);
+  });
+
+  // a room's own URL, held since <head>
+  const checkHold = () => {
+    const id = root.dataset.clrHold;
+    if (!id) return;
+    const r = cfg.rooms.find((x) => x.id === id);
+    if (!r || !needsClearance(r)) {
+      root.classList.remove('clr-hold');
+      root.removeAttribute('data-clr-hold');
+      return;
+    }
+    open(r, 'direct');
+  };
+  checkHold();
+
+  // leaving: nothing keeps ticking; coming back from the back/forward cache: ask again, fresh
+  addEventListener('pagehide', () => {
+    stopTimers();
+    granting = false;
+  });
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    stopTimers();
+    granting = false;
+    if (dlg.open) {
+      dlg.classList.remove('is-open');
+      dlg.close();
+      lockScroll(false);
+    }
+    // this page is a room (set at build): if the tab no longer holds its clearance, hold again
+    const here = cfg.rooms.find((x) => x.id === root.dataset.clrPage);
+    if (here && needsClearance(here)) {
+      root.classList.add('clr-hold');
+      root.dataset.clrHold = here.id;
+    }
+    checkHold();
+  });
+}

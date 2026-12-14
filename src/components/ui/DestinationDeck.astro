@@ -321,6 +321,21 @@ const initialStyle = (i: number) => {
 
     dots.forEach((d, i) => d.addEventListener('click', () => goToIndex(i)));
     window.addEventListener('resize', paint, { passive: true });
+
+    // back from a room's clearance panel: start at that room's card (read once, then forgotten)
+    try {
+      const at = sessionStorage.getItem('mintraverse.deck.at');
+      if (at) {
+        sessionStorage.removeItem('mintraverse.deck.at');
+        const i = cards.findIndex((c) => c.pathname.replace(/\/+$/, '').split('/').pop() === at);
+        if (i > 0) {
+          pos = target = i;
+          setActive(i, false);
+        }
+      }
+    } catch {
+      /* no storage: the first card, as always */
+    }
     paint();
   }
 </script>

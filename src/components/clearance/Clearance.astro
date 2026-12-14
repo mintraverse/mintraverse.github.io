@@ -1,0 +1,587 @@
+---
+/**
+ * Destination Clearance, part 2: the panel. One dialog per page, filled in for whichever room
+ * is being entered. Opened by a link to a gated room (cards, menus, cross-room links) or, on a
+ * room's own URL, before the room is shown. Logic: src/scripts/clearance.ts.
+ */
+import { clearance, clearanceClientConfig } from '../../data/clearance';
+import MoonRabbit from './MoonRabbit.astro';
+
+const config = clearanceClientConfig();
+---
+
+{
+  clearance.enabled && (
+    <dialog class="clr" data-clr data-clr-config={JSON.stringify(config)} aria-labelledby="clr-title">
+      <div class="clr__panel" data-clr-panel>
+        <div class="clr__top">
+          <span>// navigation system · <span data-clr-sys>001</span></span>
+          <span class="clr__code" data-clr-code>CLR-01</span>
+        </div>
+
+        <h2 class="clr__title" id="clr-title" tabindex="-1" data-clr-heading>
+          <span class="clr__dest">destination <span data-clr-num>01</span></span>
+          <span class="clr__room" data-clr-room>sky archive</span>
+        </h2>
+
+        <p class="clr__status" data-clr-status>
+          <span class="clr__dot" aria-hidden="true" />
+          <span data-clr-status-text>clearance required</span>
+        </p>
+
+        <p class="clr__body">
+          your current clearance does not include this destination.
+          <br />
+          to request access, contact the keeper of this universe.
+        </p>
+
+        <p class="clr__send">
+          <a class="clr__mail" data-clr-mail href={`mailto:${config.email}`}>
+            send a transmission <span aria-hidden="true">↗</span>
+          </a>
+          <button type="button" class="clr__copy" data-clr-copy>copy address</button>
+        </p>
+
+        <form class="clr__form" data-clr-form novalidate autocomplete="off">
+          <label class="clr__label" for="clr-digits">// enter your clearance code</label>
+          <div class="clr__row">
+            <div class="clr__slots" data-clr-slots>
+              <input
+                id="clr-digits"
+                class="clr__input"
+                data-clr-input
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="6"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="send"
+                aria-describedby="clr-hint clr-feedback"
+                data-1p-ignore
+                data-lpignore="true"
+                data-bwignore
+                data-form-type="other"
+              />
+              {[0, 1, 2, 3, 4, 5].map(() => <span class="clr__slot" aria-hidden="true">·</span>)}
+            </div>
+            <button type="submit" class="clr__go" data-clr-go aria-label="transmit">→</button>
+          </div>
+          <p class="clr__hint" id="clr-hint">six playful digits. never use a real PIN.</p>
+          <p class="clr__feedback" id="clr-feedback" data-clr-feedback>
+            <span class="clr__fb-line" data-clr-fb1 />
+            <span class="clr__fb-whisper" data-clr-fb2 />
+          </p>
+        </form>
+
+        <p class="clr__whisper" data-clr-whisper>some coordinates are meant to be discovered.</p>
+
+        <div class="clr__foot">
+          <button type="button" class="clr__back" data-clr-back>
+            <span aria-hidden="true">←</span> return to orbit
+          </button>
+          <button type="button" class="clr__rabbit" data-clr-rabbit aria-label="moon rabbit · enter sky archive">
+            <MoonRabbit size={32} />
+          </button>
+        </div>
+
+        <p class="visually-hidden" aria-live="polite" data-clr-live />
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  import { mountClearance } from '../../scripts/clearance';
+  mountClearance();
+</script>
+
+<style is:global>
+  html.clr-open {
+    overflow: hidden;
+    padding-right: var(--clr-sbw, 0px);
+  }
+
+  dialog.clr {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+    border: 0;
+    color: var(--text);
+    background: rgb(9 13 26 / 0);
+    overscroll-behavior: contain;
+    transition:
+      background-color 240ms var(--ease-cosmic),
+      backdrop-filter 240ms var(--ease-cosmic),
+      -webkit-backdrop-filter 240ms var(--ease-cosmic);
+  }
+
+  dialog.clr[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  dialog.clr::backdrop {
+    background: transparent;
+  }
+
+  dialog.clr.is-open {
+    background: rgb(9 13 26 / 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  /* a room's own URL: only the stars behind, nothing of the room yet */
+  html.clr-hold dialog.clr.is-open {
+    background: rgb(9 13 26 / 0.3);
+  }
+
+  .clr__panel {
+    width: min(420px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.35rem 1.4rem 1rem;
+    border: 1px solid color-mix(in oklab, var(--color-cosmic-lavender) 34%, transparent);
+    border-radius: var(--radius-md);
+    background: color-mix(in oklab, var(--color-midnight-blue) 96%, transparent);
+    box-shadow:
+      0 24px 60px -24px rgb(0 0 0 / 0.7),
+      0 0 0 1px rgb(255 255 255 / 0.02) inset;
+    opacity: 0;
+    translate: 0 6px;
+    transition:
+      opacity 320ms var(--ease-cosmic),
+      translate 320ms var(--ease-cosmic);
+  }
+
+  dialog.clr.is-open .clr__panel {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .clr__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+  }
+
+  .clr__code {
+    flex: none;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .clr__title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin: 1.1rem 0 0;
+    font-weight: inherit;
+    outline: none;
+  }
+
+  .clr__title:focus-visible {
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-sm);
+  }
+
+  .clr__dest {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .clr__room {
+    font-family: var(--font-poetic);
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--color-cosmic-lavender);
+  }
+
+  .clr__status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.9rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-pale-peach);
+    transition: color 320ms var(--ease-cosmic);
+  }
+
+  .clr__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .clr.is-granted .clr__status {
+    color: var(--color-aqua-splash);
+  }
+
+  .clr.is-granted .clr__dot {
+    display: none;
+  }
+
+  .clr__body {
+    margin: 0.9rem 0 0;
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .clr__send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+    margin: 0.75rem 0 0;
+  }
+
+  .clr__mail {
+    font-family: var(--font-heading);
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--color-aqua-splash);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .clr__mail:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .clr__copy {
+    all: unset;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+  }
+
+  .clr__copy:hover {
+    color: var(--text-secondary);
+  }
+
+  .clr__form {
+    margin: 1.25rem 0 0;
+  }
+
+  .clr__label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-muted);
+  }
+
+  .clr__row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+
+  .clr__slots {
+    position: relative;
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    max-width: 15rem;
+    min-height: 44px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: rgb(9 13 26 / 0.45);
+    transition: border-color var(--dur-fast);
+  }
+
+  .clr__slots:focus-within {
+    border-color: color-mix(in oklab, var(--color-cosmic-lavender) 70%, transparent);
+    box-shadow: var(--focus-ring);
+  }
+
+  .clr__slot {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .clr__slot.is-filled {
+    color: var(--text);
+  }
+
+  /* the next place to type, while the field has focus */
+  .clr__slots:focus-within .clr__slot.is-caret {
+    color: var(--color-cosmic-lavender);
+    animation: clr-caret 1.1s steps(1) infinite;
+  }
+
+  @keyframes clr-caret {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  /* the real field covers the six slots: typing, paste and the number pad all just work */
+  .clr__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font-size: 16px; /* no zoom on focus in mobile Safari */
+    letter-spacing: 1rem;
+    outline: none;
+    cursor: text;
+  }
+
+  .clr__input::selection {
+    background: transparent;
+  }
+
+  .clr__go {
+    all: unset;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast),
+      border-color var(--dur-fast);
+  }
+
+  .clr__go:hover,
+  .clr__go:focus-visible {
+    color: var(--text);
+    border-color: color-mix(in oklab, var(--color-cosmic-lavender) 70%, transparent);
+  }
+
+  .clr__go:focus-visible,
+  .clr__copy:focus-visible,
+  .clr__mail:focus-visible,
+  .clr__back:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+
+  .clr__go[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: progress;
+  }
+
+  .clr__hint {
+    margin: 0.45rem 0 0;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  .clr__feedback {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin: 0.4rem 0 0;
+  }
+
+  .clr__feedback:not(:has(> :not(:empty))),
+  .clr__fb-line:empty,
+  .clr__fb-whisper:empty {
+    display: none;
+  }
+
+  .clr__fb-line {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-secondary);
+  }
+
+  .clr__fb-line.is-off {
+    color: var(--color-pale-peach);
+  }
+
+  .clr__fb-whisper {
+    font-family: var(--font-poetic);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--color-pale-peach);
+  }
+
+  .clr__whisper {
+    margin: 0.4rem 0 0;
+    font-family: var(--font-poetic);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    transition: opacity 340ms var(--ease-cosmic);
+  }
+
+  .clr__whisper.is-swapping {
+    opacity: 0;
+  }
+
+  .clr.is-granted .clr__whisper {
+    color: var(--color-aqua-splash);
+  }
+
+  .clr__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .clr__back {
+    all: unset;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: var(--tracking-mono);
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+  }
+
+  .clr__back:hover {
+    color: var(--text);
+  }
+
+  .clr__rabbit {
+    all: unset;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -0.4rem;
+    border-radius: 50%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .clr__rabbit:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+
+  /* hover / focus: light catches the moon's edge, nothing more */
+  .clr__rabbit:hover .mr__moon,
+  .clr__rabbit:focus-visible .mr__moon {
+    stroke: #b9c2d4;
+    filter: drop-shadow(0 0 1.5px rgb(232 237 245 / 0.55));
+  }
+
+  /* granted: one soft mint glow on the moon, the star answers */
+  .clr.is-glowing .mr__moon {
+    stroke: var(--color-aqua-splash);
+    filter: drop-shadow(0 0 3px rgb(133 224 212 / 0.75));
+  }
+
+  .clr.is-glowing .mr__star {
+    stroke: var(--color-aqua-splash);
+    opacity: 1;
+  }
+
+  .clr.is-wiggling .mr__ear--wiggle {
+    animation: clr-ear 180ms var(--ease-cosmic);
+  }
+
+  @keyframes clr-ear {
+    50% {
+      transform: rotate(-16deg);
+    }
+  }
+
+  @media (max-width: 380px) {
+    .clr__panel {
+      padding: 1.1rem 1rem 0.75rem;
+    }
+
+    .clr__top {
+      font-size: 0.64rem;
+    }
+
+    .clr__slot {
+      width: 1.3rem;
+    }
+  }
+
+  @media (max-height: 560px) {
+    .clr__title {
+      margin-top: 0.7rem;
+    }
+
+    .clr__body {
+      margin-top: 0.6rem;
+      line-height: 1.5;
+    }
+
+    .clr__form {
+      margin-top: 0.9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.clr,
+    .clr__panel,
+    .clr__status,
+    .clr__whisper,
+    .mr__moon {
+      transition: none !important;
+    }
+
+    .clr__panel {
+      translate: none;
+    }
+
+    .clr.is-wiggling .mr__ear--wiggle,
+    .clr__slots:focus-within .clr__slot.is-caret {
+      animation: none;
+    }
+
+    .clr.is-glowing .mr__moon {
+      filter: none;
+    }
+  }
+</style>

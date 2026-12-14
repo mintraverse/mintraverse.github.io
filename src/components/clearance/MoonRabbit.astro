@@ -1,0 +1,61 @@
+---
+/**
+ * The moon rabbit: one thin-line drawing, a crescent cradling a small rabbit with tall ears,
+ * and a tiny four-point star (the house's ✦) resting above the moon's tip.
+ * Distant Stars line by default; the moon lights up mint when clearance is granted.
+ */
+interface Props {
+  size?: number;
+}
+const { size = 32 } = Astro.props;
+---
+
+<svg class="mr" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+  <!-- the crescent, a bowl open to the sky -->
+  <path class="mr__moon" d="M4.6 21.2a15.6 15.6 0 0 0 30.8 0a17.4 13.6 0 0 1-30.8 0Z" />
+  <!-- the rabbit, sitting in the bowl, looking up at the little star -->
+  <g class="mr__rabbit" transform="matrix(-1 0 0 1 40 0)">
+    <path
+      class="mr__body"
+      d="M12.3 20.7C11.3 20 11.4 18.1 12.6 17.1C13.5 16.3 14.6 15.8 15.6 15.6C14.9 12.8 14.8 9 16 6.2C17.1 8.2 17.6 11.8 17.2 15C20 15 22.3 16.6 23.2 18.9C26.6 19.3 28.6 22.2 27.9 25.2C27.6 26.6 26.5 27.4 25 27.4H16C14.2 27.4 13.6 25.4 14.5 23.4C13.6 22.8 12.8 21.8 12.3 20.7Z"
+    />
+    <path class="mr__ear mr__ear--wiggle" d="M17.6 15.1C17.6 11.8 18.6 8.2 20.6 6.2C21.1 8.9 20.2 12.6 18.9 15.4" />
+    <path class="mr__leg" d="M22.4 27.2C22.2 24.9 23.6 23.1 25.7 22.9" />
+    <circle class="mr__eye" cx="14.1" cy="18.3" r=".6" />
+    <circle class="mr__tail" cx="28.4" cy="23.6" r="1.1" />
+  </g>
+  <!-- the house's little star ✦ -->
+  <path class="mr__star" d="M32.6 4.6Q33.1 7.5 36 8Q33.1 8.5 32.6 11.4Q32.1 8.5 29.2 8Q32.1 7.5 32.6 4.6Z" />
+</svg>
+
+<style>
+  .mr {
+    display: block;
+    overflow: visible;
+    stroke: var(--color-distant-stars);
+    stroke-width: 1.15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mr__eye {
+    fill: var(--color-distant-stars);
+    stroke: none;
+  }
+
+  .mr__star {
+    stroke-width: 0.8;
+    opacity: 0.75;
+  }
+
+  .mr__moon {
+    transition:
+      stroke 320ms var(--ease-cosmic),
+      filter 320ms var(--ease-cosmic);
+  }
+
+  .mr__ear--wiggle {
+    transform-box: fill-box;
+    transform-origin: 30% 100%;
+  }
+</style>

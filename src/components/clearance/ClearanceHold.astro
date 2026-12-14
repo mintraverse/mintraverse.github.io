@@ -1,0 +1,41 @@
+---
+/**
+ * Destination Clearance, part 1 (in <head>): before the room paints, decide whether this page
+ * must wait behind the panel. Only real room pages pass an id (the 404 page never does).
+ */
+import { clearance } from '../../data/clearance';
+
+interface Props {
+  /** the fixed room ID of this page, or null */
+  id: string | null;
+}
+const { id } = Astro.props;
+const gate = clearance.enabled && id && clearance.gatedIds.includes(id) ? id : null;
+const key = clearance.sessionKey;
+---
+
+{
+  gate && (
+    <>
+      <script is:inline define:vars={{ gate, key }}>
+        (function () {
+          var ok = false;
+          try {
+            var v = JSON.parse(sessionStorage.getItem(key) || '[]');
+            ok = Array.isArray(v) && v.indexOf(gate) !== -1;
+          } catch (e) {
+            ok = false; // storage unusable: ask, and remember in memory only
+          }
+          if (!ok) {
+            document.documentElement.classList.add('clr-hold');
+            document.documentElement.setAttribute('data-clr-hold', gate);
+          }
+        })();
+      </script>
+      <style is:inline>
+        html.clr-hold { overflow: hidden; }
+        html.clr-hold body > *:not(.sky):not([data-clr]) { visibility: hidden !important; }
+      </style>
+    </>
+  )
+}
