@@ -1,13 +1,13 @@
 ---
 /**
  * The moon rabbit: one thin-line drawing, a crescent cradling a small rabbit with tall ears,
- * and a tiny four-point star (the house's ✦) resting above the moon's tip.
+ * Its little star (the house's ✦) lives in the panel as its own button: see Clearance.astro.
  * Distant Stars line by default; the moon lights up mint when clearance is granted.
  */
 interface Props {
   size?: number;
 }
-const { size = 32 } = Astro.props;
+const { size = 36 } = Astro.props;
 ---
 
 <svg class="mr" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
@@ -24,8 +24,6 @@ const { size = 32 } = Astro.props;
     <circle class="mr__eye" cx="14.1" cy="18.3" r=".6" />
     <circle class="mr__tail" cx="28.4" cy="23.6" r="1.1" />
   </g>
-  <!-- the house's little star ✦ -->
-  <path class="mr__star" d="M32.6 4.6Q33.1 7.5 36 8Q33.1 8.5 32.6 11.4Q32.1 8.5 29.2 8Q32.1 7.5 32.6 4.6Z" />
 </svg>
 
 <style>
@@ -43,10 +41,6 @@ const { size = 32 } = Astro.props;
     stroke: none;
   }
 
-  .mr__star {
-    stroke-width: 0.8;
-    opacity: 0.75;
-  }
 
   .mr__moon {
     transition:

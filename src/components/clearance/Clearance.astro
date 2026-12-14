@@ -29,6 +29,8 @@ const config = clearanceClientConfig();
           <span data-clr-status-text>clearance required</span>
         </p>
 
+        <div class="clr__request" data-clr-request>
+          <div class="clr__request-in">
         <p class="clr__body">
           your current clearance does not include this destination.
           <br />
@@ -69,12 +71,14 @@ const config = clearanceClientConfig();
             </div>
             <button type="submit" class="clr__go" data-clr-go aria-label="transmit">→</button>
           </div>
-          <p class="clr__hint" id="clr-hint">six playful digits. never use a real PIN.</p>
+          <p class="clr__hint" id="clr-hint">six digits for this universe only. never use a real PIN.</p>
           <p class="clr__feedback" id="clr-feedback" data-clr-feedback>
             <span class="clr__fb-line" data-clr-fb1 />
             <span class="clr__fb-whisper" data-clr-fb2 />
           </p>
         </form>
+          </div>
+        </div>
 
         <p class="clr__whisper" data-clr-whisper>some coordinates are meant to be discovered.</p>
 
@@ -82,9 +86,14 @@ const config = clearanceClientConfig();
           <button type="button" class="clr__back" data-clr-back>
             <span aria-hidden="true">←</span> return to orbit
           </button>
-          <button type="button" class="clr__rabbit" data-clr-rabbit aria-label="moon rabbit · enter sky archive">
-            <MoonRabbit size={32} />
-          </button>
+          <div class="clr__mr">
+            <MoonRabbit size={36} />
+            <button type="button" class="clr__star" data-clr-star aria-label="moon rabbit · enter sky archive">
+              <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                <path d="M6 1.2Q6.5 5.5 10.8 6Q6.5 6.5 6 10.8Q5.5 6.5 1.2 6Q5.5 5.5 6 1.2Z" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <p class="visually-hidden" aria-live="polite" data-clr-live />
@@ -193,8 +202,10 @@ const config = clearanceClientConfig();
     outline: none;
   }
 
-  .clr__title:focus-visible {
-    box-shadow: var(--focus-ring);
+  /* opened by the panel itself (a link click, a room's URL): no ring on the heading.
+     Opened from the keyboard: a quiet one, so it is clear where focus is. */
+  .clr[data-kbd] .clr__title:focus {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-cosmic-lavender) 45%, transparent);
     border-radius: var(--radius-sm);
   }
 
@@ -489,38 +500,104 @@ const config = clearanceClientConfig();
     color: var(--text);
   }
 
-  .clr__rabbit {
-    all: unset;
+  /* the moon rabbit is only a picture: no pointer, no hover, nothing to find there */
+  .clr__mr {
+    position: relative;
     display: grid;
     place-items: center;
     width: 48px;
     height: 48px;
     margin-right: -0.4rem;
+    cursor: default;
+  }
+
+  /* the secret: the little star by its ear. 24px to touch, 6px to see, and it sits clear of the rabbit */
+  .clr__star {
+    all: unset;
+    position: absolute;
+    top: -3px;
+    left: 28px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
     border-radius: 50%;
-    cursor: pointer;
+    cursor: default;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .clr__rabbit:focus-visible {
+  .clr__star svg {
+    width: 6px;
+    height: 6px;
+    overflow: visible;
+    fill: color-mix(in oklab, var(--color-cosmic-lavender) 55%, transparent);
+    stroke: none;
+    transition: fill 240ms var(--ease-cosmic);
+  }
+
+  .clr__star:focus-visible {
     box-shadow: var(--focus-ring);
   }
 
-  /* hover / focus: light catches the moon's edge, nothing more */
-  .clr__rabbit:hover .mr__moon,
-  .clr__rabbit:focus-visible .mr__moon {
-    stroke: #b9c2d4;
-    filter: drop-shadow(0 0 1.5px rgb(232 237 245 / 0.55));
+  /* it remembers her: one soft champagne twinkle, gentler than a falling star */
+  .clr.is-twinkling .clr__star svg {
+    fill: #f3e3c3;
+    animation: clr-twinkle 520ms var(--ease-cosmic);
   }
 
-  /* granted: one soft mint glow on the moon, the star answers */
+  .clr.is-glowing .clr__star svg {
+    fill: #f3e3c3;
+  }
+
+  @keyframes clr-twinkle {
+    40% {
+      transform: scale(1.55) rotate(12deg);
+      filter: drop-shadow(0 0 2px rgb(243 227 195 / 0.7));
+    }
+  }
+
+  /* granted: one soft mint glow on the moon */
   .clr.is-glowing .mr__moon {
     stroke: var(--color-aqua-splash);
     filter: drop-shadow(0 0 3px rgb(133 224 212 / 0.75));
   }
 
-  .clr.is-glowing .mr__star {
-    stroke: var(--color-aqua-splash);
-    opacity: 1;
+  /* granted: everything about asking fades, then folds away, leaving room for the welcome */
+  .clr__request {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      opacity 360ms var(--ease-cosmic),
+      grid-template-rows 480ms var(--ease-cosmic) 220ms;
+  }
+
+  .clr__request-in {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .clr.is-granted .clr__request {
+    opacity: 0;
+    grid-template-rows: 0fr;
+  }
+
+  .clr.is-granted .clr__whisper {
+    margin-top: 1.1rem;
+  }
+
+  /* the way back fades too (Escape and the space around the panel still turn back) */
+  .clr__back {
+    transition: opacity 360ms var(--ease-cosmic);
+  }
+
+  .clr.is-granted .clr__back {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .clr.is-granted .clr__foot {
+    border-top-color: transparent;
+    transition: border-color 360ms var(--ease-cosmic);
   }
 
   .clr.is-wiggling .mr__ear--wiggle {
@@ -547,18 +624,64 @@ const config = clearanceClientConfig();
     }
   }
 
-  @media (max-height: 560px) {
+  /* short screens (320×568 and phones with the keypad up): the rabbit stays in view */
+  @media (max-height: 640px) {
+    dialog.clr {
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .clr__panel {
+      padding-top: 0.95rem;
+      padding-bottom: 0.35rem;
+    }
+
     .clr__title {
-      margin-top: 0.7rem;
+      margin-top: 0.65rem;
+    }
+
+    .clr__dest {
+      font-size: 1.2rem;
+    }
+
+    .clr__room {
+      font-size: 1.15rem;
+    }
+
+    .clr__status {
+      margin-top: 0.6rem;
     }
 
     .clr__body {
-      margin-top: 0.6rem;
-      line-height: 1.5;
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .clr__send {
+      margin-top: 0.5rem;
     }
 
     .clr__form {
-      margin-top: 0.9rem;
+      margin-top: 0.8rem;
+    }
+
+    .clr__row {
+      margin-top: 0.35rem;
+    }
+
+    .clr__hint {
+      margin-top: 0.3rem;
+    }
+
+    .clr__whisper {
+      margin-top: 0.3rem;
+      font-size: 1rem;
+    }
+
+    .clr__foot {
+      margin-top: 0.5rem;
+      padding-top: 0.25rem;
     }
   }
 
@@ -567,6 +690,8 @@ const config = clearanceClientConfig();
     .clr__panel,
     .clr__status,
     .clr__whisper,
+    .clr__request,
+    .clr__star svg,
     .mr__moon {
       transition: none !important;
     }
@@ -576,6 +701,7 @@ const config = clearanceClientConfig();
     }
 
     .clr.is-wiggling .mr__ear--wiggle,
+    .clr.is-twinkling .clr__star svg,
     .clr__slots:focus-within .clr__slot.is-caret {
       animation: none;
     }

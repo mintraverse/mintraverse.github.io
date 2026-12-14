@@ -4,7 +4,7 @@
  * A playful door, not security. Nothing typed here ever leaves the field: no request, no URL,
  * no storage, no log. The only thing remembered is which room IDs this tab has cleared
  * (sessionStorage, or memory when storage is unusable). The six digits never unlock anything;
- * the moon rabbit does.
+ * the little star by the moon rabbit's ear does.
  */
 
 interface Room {
@@ -25,8 +25,8 @@ interface Config {
 /** read once by the destination deck on the home page, to come back to the same card */
 export const DECK_AT_KEY = 'mintraverse.deck.at';
 
-/** the rabbit's timeline, in ms after the tap (brief §04 C) */
-const T = { glow: 120, welcome: 360, travel: 1450 };
+/** the star's timeline, in ms after the tap (brief §04 C, stretched so the request can fade first and the welcome can be read) */
+const T = { ear: 150, glow: 330, fade: 450, welcome: 1000, travel: 2300 };
 const VERIFY_MS = 800;
 
 export function mountClearance() {
@@ -57,7 +57,8 @@ export function mountClearance() {
     fb2: $<HTMLElement>('[data-clr-fb2]'),
     whisper: $<HTMLElement>('[data-clr-whisper]'),
     back: $<HTMLButtonElement>('[data-clr-back]'),
-    rabbit: $<HTMLButtonElement>('[data-clr-rabbit]'),
+    star: $<HTMLButtonElement>('[data-clr-star]'),
+    request: $<HTMLElement>('[data-clr-request]'),
     live: $<HTMLElement>('[data-clr-live]'),
   };
   const WHISPER = el.whisper.textContent ?? '';
@@ -186,14 +187,16 @@ export function mountClearance() {
     el.code.textContent = r.clr;
     el.num.textContent = r.id;
     el.room.textContent = r.title;
-    el.rabbit.setAttribute('aria-label', `moon rabbit · enter ${r.title}`);
+    el.star.setAttribute('aria-label', `moon rabbit · enter ${r.title}`);
     const subject = `[mintraverse] clearance request · ${r.clr} · ${r.title}`;
     el.mail.href = `mailto:${cfg.email}?subject=${encodeURIComponent(subject)}`;
     el.copy.textContent = 'copy address';
     el.statusText.textContent = 'clearance required';
     el.whisper.textContent = WHISPER;
     el.whisper.classList.remove('is-swapping');
-    dlg.classList.remove('is-granted', 'is-glowing', 'is-wiggling');
+    dlg.classList.remove('is-granted', 'is-glowing', 'is-wiggling', 'is-twinkling');
+    el.request.inert = false;
+    el.back.tabIndex = 0;
     resetForm();
   };
 
@@ -201,6 +204,11 @@ export function mountClearance() {
     if (on) root.style.setProperty('--clr-sbw', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
     root.classList.toggle('clr-open', on);
   };
+
+  // was the last thing the visitor did a key press? (a quiet ring on the heading only then)
+  let viaKeys = false;
+  addEventListener('keydown', () => (viaKeys = true), true);
+  addEventListener('pointerdown', () => (viaKeys = false), true);
 
   function open(r: Room, how: 'link' | 'direct', href = '', from: HTMLElement | null = null) {
     clearTimeout(closing);
@@ -211,6 +219,7 @@ export function mountClearance() {
     dest = href;
     opener = from;
     fill(r);
+    dlg!.toggleAttribute('data-kbd', how === 'link' && viaKeys);
     if (!dlg!.open) dlg!.showModal();
     lockScroll(true);
     void dlg!.offsetWidth; // start the fade from the closed look, without waiting a frame
@@ -261,18 +270,28 @@ export function mountClearance() {
     if (e.target === dlg) turnBack(); // the dimmed space around the panel
   });
 
-  // ───────── the moon rabbit ─────────
-  el.rabbit.addEventListener('click', () => {
+  // ───────── the moon rabbit's secret: its little star ─────────
+  el.star.addEventListener('click', () => {
     if (!room || granting) return;
     granting = true;
     stopTimers();
     resetForm();
     const r = room;
-    dlg.classList.add('is-wiggling');
-    later(180, () => dlg.classList.remove('is-wiggling'));
+    dlg.classList.add('is-twinkling');
+    later(520, () => dlg.classList.remove('is-twinkling'));
+    later(T.ear, () => {
+      dlg.classList.add('is-wiggling');
+      later(180, () => dlg.classList.remove('is-wiggling'));
+    });
     later(T.glow, () => {
-      dlg.classList.add('is-glowing', 'is-granted');
+      dlg.classList.add('is-glowing');
       el.statusText.textContent = '✦ clearance granted.';
+    });
+    later(T.fade, () => {
+      if (el.request.contains(document.activeElement)) el.star.focus({ preventScroll: true });
+      el.request.inert = true; // nothing left to ask for
+      el.back.tabIndex = -1;
+      dlg.classList.add('is-granted');
     });
     later(T.welcome, () => {
       if (reduce.matches) {
