@@ -63,6 +63,8 @@ export function mountClearance() {
     star: $<HTMLButtonElement>('[data-clr-star]'),
     request: $<HTMLElement>('[data-clr-request]'),
     live: $<HTMLElement>('[data-clr-live]'),
+    panel: $<HTMLElement>('[data-clr-panel]'),
+    feedback: $<HTMLElement>('[data-clr-feedback]'),
   };
   const WHISPER = el.whisper.textContent ?? '';
 
@@ -121,6 +123,44 @@ export function mountClearance() {
     requestAnimationFrame(() => (el.live.textContent = text));
   };
 
+  // ───────── the phone keypad: the panel lives in the part of the screen that can be seen ─────────
+  // A fixed dialog spans the whole layout viewport, and an open keypad covers its lower part;
+  // the browser only scrolls far enough to show the field, so a message under it stayed hidden.
+  // While open, the dialog takes the visual viewport's top and height instead.
+  /** the visual viewport, unless the page is pinch-zoomed (then the dialog keeps its usual size) */
+  const view = () => {
+    const v = window.visualViewport;
+    return v && Math.abs(v.scale - 1) <= 0.01 ? v : null;
+  };
+  const fitViewport = () => {
+    const v = dlg.open ? view() : null;
+    if (!v) {
+      dlg.style.removeProperty('--clr-vvt');
+      dlg.style.removeProperty('--clr-vvh');
+    } else {
+      dlg.style.setProperty('--clr-vvt', `${v.offsetTop}px`);
+      dlg.style.setProperty('--clr-vvh', `${v.height}px`);
+    }
+    if (el.fb1.textContent) showFeedback();
+  };
+  window.visualViewport?.addEventListener('resize', fitViewport);
+  window.visualViewport?.addEventListener('scroll', fitViewport);
+
+  /** scroll the panel (never the page) just enough that the message sits above the keypad */
+  let fbFrame = 0;
+  const showFeedback = () => {
+    cancelAnimationFrame(fbFrame);
+    fbFrame = requestAnimationFrame(() => {
+      const f = el.feedback.getBoundingClientRect();
+      if (!f.height) return;
+      const p = el.panel.getBoundingClientRect();
+      const v = view();
+      const seen = v ? v.offsetTop + v.height : window.innerHeight;
+      const over = f.bottom + 12 - Math.min(p.bottom, seen);
+      if (over > 0) el.panel.scrollTop += over;
+    });
+  };
+
   // ───────── the six places ─────────
   const paintSlots = () => {
     const v = el.input.value;
@@ -130,10 +170,15 @@ export function mountClearance() {
       s.classList.toggle('is-caret', i === v.length);
     });
   };
+  // what the field held after the last real change: a message stays until a new code is begun
+  let typed = '';
   el.input.addEventListener('input', () => {
     const digits = el.input.value.replace(/\D+/g, '').slice(0, 6);
     if (digits !== el.input.value) el.input.value = digits;
-    if (!verifyTimer) setFeedback('', '');
+    // Phone keypads can send a stray input event after the field is emptied (the value is
+    // still empty): that is not typing, so the message stays. The first new digit clears it.
+    if (!verifyTimer && digits && digits !== typed) setFeedback('', '');
+    typed = digits;
     paintSlots();
   });
   // keep the caret at the end: the slots always read left to right
@@ -143,12 +188,14 @@ export function mountClearance() {
     el.fb1.textContent = line;
     el.fb1.classList.toggle('is-off', off);
     el.fb2.textContent = whisper;
+    if (line) showFeedback();
   };
 
   const resetForm = () => {
     clearTimeout(verifyTimer);
     verifyTimer = 0;
     el.input.value = '';
+    typed = '';
     el.go.removeAttribute('aria-disabled');
     setFeedback('', '');
     paintSlots();
@@ -158,6 +205,12 @@ export function mountClearance() {
     e.preventDefault(); // never a native submit, even on Enter
     if (granting || verifyTimer) return;
     if (el.input.value.length < 6) {
+      // sent again with the field still empty: the last answer stays where it is, and is said again
+      if (!el.input.value && el.fb1.textContent) {
+        showFeedback();
+        say(`${el.fb1.textContent} ${el.fb2.textContent}`.trim());
+        return;
+      }
       setFeedback('six digits to transmit.', '', true);
       say('six digits to transmit.');
       return;
@@ -167,6 +220,7 @@ export function mountClearance() {
     verifyTimer = window.setTimeout(() => {
       verifyTimer = 0;
       el.input.value = '';
+      typed = '';
       paintSlots();
       el.go.removeAttribute('aria-disabled');
       setFeedback('unrecognised signal.', 'these coordinates lead nowhere.', true);
@@ -224,6 +278,7 @@ export function mountClearance() {
     fill(r);
     dlg!.toggleAttribute('data-kbd', how === 'link' && viaKeys);
     if (!dlg!.open) dlg!.showModal();
+    fitViewport();
     lockScroll(true);
     void dlg!.offsetWidth; // start the fade from the closed look, without waiting a frame
     dlg!.classList.add('is-open');
@@ -237,6 +292,7 @@ export function mountClearance() {
     dlg!.classList.remove('is-open');
     const done = () => {
       if (dlg!.open) dlg!.close();
+      fitViewport();
       lockScroll(false);
       resetForm();
       opener?.focus({ preventScroll: true });
