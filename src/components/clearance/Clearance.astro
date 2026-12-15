@@ -72,9 +72,9 @@ const config = clearanceClientConfig();
             <button type="submit" class="clr__go" data-clr-go aria-label="transmit">→</button>
           </div>
           <p class="clr__hint" id="clr-hint">six digits. one destination.</p>
-          <p class="clr__feedback" id="clr-feedback" data-clr-feedback>
-            <span class="clr__fb-line" data-clr-fb1 />
-            <span class="clr__fb-whisper" data-clr-fb2 />
+          <p class="clr__feedback is-empty" id="clr-feedback" data-clr-feedback>
+            <span class="clr__fb-line is-empty" data-clr-fb1 />
+            <span class="clr__fb-whisper is-empty" data-clr-fb2 />
           </p>
         </form>
           </div>
@@ -443,9 +443,10 @@ const config = clearanceClientConfig();
     margin: 0.4rem 0 0;
   }
 
-  .clr__feedback:not(:has(> :not(:empty))),
-  .clr__fb-line:empty,
-  .clr__fb-whisper:empty {
+  /* set from clearance.ts: Safari on iPhone does not re-check :empty / :has() when text changes */
+  .clr__feedback.is-empty,
+  .clr__fb-line.is-empty,
+  .clr__fb-whisper.is-empty {
     display: none;
   }
 

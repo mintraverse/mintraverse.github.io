@@ -188,6 +188,9 @@ export function mountClearance() {
     el.fb1.textContent = line;
     el.fb1.classList.toggle('is-off', off);
     el.fb2.textContent = whisper;
+    el.fb1.classList.toggle('is-empty', !line);
+    el.fb2.classList.toggle('is-empty', !whisper);
+    el.feedback.classList.toggle('is-empty', !line && !whisper);
     if (line) showFeedback();
   };
 
