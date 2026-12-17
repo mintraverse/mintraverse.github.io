@@ -28,6 +28,8 @@ interface Props {
   showHeaderLogo?: boolean;
   /** single-screen room (Little Wonders): no footer, no scroll, safe areas */
   immersive?: boolean;
+  /** the landing page: a small note for anyone who reads the source */
+  sourceNote?: boolean;
 }
 
 const {
@@ -35,16 +37,35 @@ const {
   description = 'mintraverse_ — a little universe of my own. Sky photography, astronomy, music, code, and small wonders. Somewhere between logic and wonder.',
   showHeaderLogo = true,
   immersive = false,
+  sourceNote = false,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · mintraverse_` : 'mintraverse_ · somewhere between logic and wonder.';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Destination Clearance: which room this page is (404 and unknown paths are none)
 const clrRoom = Astro.url.pathname.startsWith('/404') ? null : clearanceRoomFor(Astro.url.pathname);
+// kept as raw text so its line breaks survive HTML compression
+const NOTE = `
+<!--
+  hello, fellow nerd. :)
+
+  somewhere in this very big universe,
+  two little humans got curious enough
+  to end up on the same line of code.
+
+  one wrote it.
+  one found it.
+
+  isn't that a lovely little coincidence? ♡
+
+  — mintra
+-->
+`;
 const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path}`;
 ---
 
 <!doctype html>
+{sourceNote && <Fragment set:html={NOTE} />}
 <html lang="en" data-clr-page={clrRoom?.id}>
   <head>
     <meta charset="utf-8" />
