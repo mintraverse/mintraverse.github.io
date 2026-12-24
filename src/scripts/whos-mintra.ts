@@ -161,9 +161,10 @@ export function mountWhosMintra() {
       { duration: HI.text, delay: still ? 0 : HI.textIn },
     );
     words.startTime = document.timeline.currentTime; // start now, in step with the smile, even on a busy screen
-    star.classList.add('is-lit');
     hiTimers = [
-      window.setTimeout(() => star.classList.remove('is-lit'), smileOut),
+      // the little star changes colour with the blush, and back again with it
+      window.setTimeout(() => star.classList.add('is-lit'), smileIn + 220),
+      window.setTimeout(() => star.classList.remove('is-lit'), smileOut + 160),
       window.setTimeout(() => (greeting = false), total), // as if nothing happened :)
     ];
 

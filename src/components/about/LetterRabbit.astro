@@ -63,16 +63,18 @@ const right = 'matrix(-1 0 0 1 40 0) rotate(-6 14.1 27.8)';
   }
 
   .lr__blush {
+    stroke: var(--color-pale-peach);
     stroke-width: 0.9px; /* lighter than the outline */
   }
 
   .lr__star {
     fill: color-mix(in oklab, var(--color-cosmic-lavender) 65%, transparent);
     stroke: none;
-    transition: fill 900ms ease-in-out;
+    transition: fill 800ms ease-in-out;
   }
 
+  /* the keeper's favourite colour, only for whoever says hi */
   .lr__star.is-lit {
-    fill: #f3e3c3;
+    fill: var(--color-aqua-splash);
   }
 </style>
