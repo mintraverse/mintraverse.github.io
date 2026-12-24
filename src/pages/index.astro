@@ -8,6 +8,8 @@ import Button from '../components/ui/Button.astro';
 import Reveal from '../components/ui/Reveal.astro';
 import DestinationDeck from '../components/ui/DestinationDeck.astro';
 import WonderStar from '../components/cosmos/WonderStar.astro';
+import WhosMintraLink from '../components/about/WhosMintraLink.astro';
+import WhosMintra from '../components/about/WhosMintra.astro';
 import { destinations } from '../data/sections';
 import { site } from '../data/site';
 
@@ -22,7 +24,10 @@ import { site } from '../data/site';
       <Wordmark size="hero" as="h1" />
 
       <p class="hero__tagline">somewhere between logic and wonder.</p>
-      <p class="hero__origin">universe initialized · {site.originYear}</p>
+      <div class="hero__meta">
+        <p class="hero__origin">universe initialized · {site.originYear}</p>
+        <WhosMintraLink />
+      </div>
 
       <div class="hero__cta">
         <Button href="#destinations">
@@ -57,6 +62,8 @@ import { site } from '../data/site';
       </Reveal>
     </div>
   </section>
+
+  <WhosMintra />
 </BaseLayout>
 
 <script>
@@ -125,9 +132,17 @@ import { site } from '../data/site';
     animation: rise-in var(--dur-reveal) 950ms var(--ease-cosmic) both;
   }
 
+  /* the origin year, and a footnote to it */
+  .hero__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: var(--space-6);
+  }
+
   /* system metadata, not another tagline */
   .hero__origin {
-    margin-top: var(--space-6);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     letter-spacing: var(--tracking-label);

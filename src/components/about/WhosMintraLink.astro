@@ -1,0 +1,52 @@
+---
+/**
+ * who's mintra? · a footnote to the origin year. Opens the letter (WhosMintra.astro).
+ * A button, because it opens a dialog; it looks like a plain text link.
+ */
+---
+
+<button type="button" class="wm-link" data-wm-open aria-haspopup="dialog">who's mintra?</button>
+
+<style>
+  .wm-link {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-distant-stars);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 600ms var(--ease-drift);
+    /* follows the origin year in */
+    animation: fade-in 1.4s 1550ms var(--ease-drift) both;
+  }
+
+  /* a comfortable tap (44px), without taking up any room */
+  .wm-link::after {
+    content: '';
+    position: absolute;
+    inset: 50% -0.9rem auto;
+    height: 44px;
+    translate: 0 -50%;
+  }
+
+  .wm-link:focus-visible {
+    color: var(--color-aqua-splash);
+  }
+
+  /* touch screens keep :hover after a tap, so only real pointers get it */
+  @media (hover: hover) {
+    .wm-link:hover {
+      color: var(--color-aqua-splash);
+    }
+  }
+
+  /* nothing to open without JavaScript */
+  :global(html:not(.js)) .wm-link {
+    display: none;
+  }
+</style>

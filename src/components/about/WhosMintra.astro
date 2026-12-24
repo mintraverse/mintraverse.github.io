@@ -1,0 +1,366 @@
+---
+/**
+ * who's mintra? · a short letter from the keeper of the universe, with the moon rabbit peeking
+ * over its edge. Opened from Origin (WhosMintraLink.astro). Behaviour: src/scripts/whos-mintra.ts.
+ */
+import '@fontsource/caveat/latin-400.css';
+import '@fontsource/caveat/latin-500.css';
+import HandHeart from './HandHeart.astro';
+import LetterRabbit from './LetterRabbit.astro';
+---
+
+<dialog class="wm" data-wm aria-labelledby="wm-title">
+  <div class="wm__card">
+    <div class="wm__scroll" data-wm-scroll>
+      <div class="wm__letter">
+        <h2 class="wm__hi" id="wm-title" tabindex="-1" data-wm-title>hi, i'm mintra. :)</h2>
+
+        <p>
+          <span>an engineer by training,</span>
+          <span>a little bit of everything by day,</span>
+          <span>forever wondering about the little things.</span>
+        </p>
+        <p>
+          <span>i spent <span class="wm__keep">over a decade</span> writing code.</span>
+          <span>now i spend hours deciding</span>
+          <span class="wm__twinkle">how softly a little star should twinkle.</span>
+        </p>
+        <p>
+          <span>i take too many pictures of the sky,</span>
+          <span>go to more concerts than i probably should,</span>
+          <span>and get ridiculously excited about space.</span>
+        </p>
+        <p>
+          <span class="wm__wonder">somewhere between logic and wonder,</span>
+          <span>i built this little universe.</span>
+        </p>
+
+        <p class="wm__home">make yourself at home. <HandHeart /></p>
+      </div>
+    </div>
+
+    <button type="button" class="wm__bunny" data-wm-bunny aria-label="say hi to the moon rabbit">
+      <LetterRabbit />
+    </button>
+
+    <p class="wm__ohhi" data-wm-ohhi aria-hidden="true">
+      oh, hi!
+      <HandHeart />
+    </p>
+    <p class="visually-hidden" aria-live="polite" data-wm-live></p>
+
+    <button type="button" class="wm__close" data-wm-close aria-label="close">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4L12 12M12 4L4 12" /></svg>
+    </button>
+  </div>
+</dialog>
+
+<script>
+  import { mountWhosMintra } from '../../scripts/whos-mintra';
+  mountWhosMintra();
+</script>
+
+<style>
+  :global(html.wm-open) {
+    overflow: hidden;
+    padding-right: var(--wm-sbw, 0px);
+  }
+
+  /* Origin's words step back while the letter is out, so what shows through it is mostly stars */
+  :global(.hero__inner) {
+    transition: filter 650ms var(--ease-drift);
+  }
+
+  :global(html.wm-dim .hero__inner) {
+    filter: opacity(0.04);
+    transition-duration: 900ms;
+  }
+
+  .wm {
+    --bunny: 60px; /* the drawing's width, star included */
+    --at: 20%; /* where along the edge it peeks */
+    --above: calc(var(--bunny) * 0.9); /* how much of it is above the edge (21.6 / 24) */
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: calc(var(--above) + max(12px, env(safe-area-inset-top))) max(16px, env(safe-area-inset-right))
+      max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    border: 0;
+    overflow: hidden;
+    color: var(--text);
+    background: rgb(9 13 26 / 0);
+    overscroll-behavior: contain;
+    transition:
+      background-color 650ms var(--ease-drift),
+      backdrop-filter 650ms var(--ease-drift),
+      -webkit-backdrop-filter 650ms var(--ease-drift);
+  }
+
+  .wm[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+  }
+
+  .wm::backdrop {
+    background: transparent;
+  }
+
+  .wm.is-open {
+    background: rgb(9 13 26 / 0.4);
+    -webkit-backdrop-filter: blur(4.5px);
+    backdrop-filter: blur(4.5px);
+    transition-duration: 900ms;
+  }
+
+  .wm__card {
+    position: relative;
+    display: flex;
+    width: min(400px, 100%);
+    max-height: 100%;
+    isolation: isolate;
+    opacity: 0;
+    translate: 0 8px;
+    transition:
+      opacity 650ms var(--ease-drift),
+      translate 650ms var(--ease-drift);
+  }
+
+  .wm.is-open .wm__card {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 1000ms 250ms var(--ease-drift), translate 1000ms 250ms var(--ease-drift);
+  }
+
+  /* the sheet itself, with its outline opened under the two paws so no line runs through them */
+  .wm__card::before {
+    --paw: calc(var(--bunny) * 0.0729) calc(var(--bunny) * 0.0583);
+    --notch: transparent 96%, #000;
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1px solid color-mix(in oklab, var(--color-distant-stars) 17%, transparent);
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklab, var(--color-midnight-blue) 62%, transparent);
+    mask:
+      radial-gradient(var(--paw) at calc(var(--at) + var(--bunny) * 0.2542) calc(var(--bunny) * 0.007), var(--notch)),
+      radial-gradient(var(--paw) at calc(var(--at) + var(--bunny) * 0.7458) calc(var(--bunny) * 0.007), var(--notch));
+    mask-origin: border-box;
+    mask-clip: border-box;
+    mask-composite: intersect;
+  }
+
+  /* arriving: panel, rabbit, hello, the letter, and last the invitation, each overlapping the next.
+     leaving: they hold still, and the whole letter dissolves as one */
+  .wm__bunny,
+  .wm__letter > * {
+    opacity: 0;
+    transition: opacity 0s 650ms;
+  }
+
+  .wm.is-open :is(.wm__bunny, .wm__letter > *) {
+    opacity: 1;
+    transition: opacity 1100ms 950ms var(--ease-drift);
+  }
+
+  .wm.is-open .wm__bunny {
+    transition: opacity 900ms 450ms var(--ease-drift);
+  }
+
+  .wm.is-open .wm__letter > .wm__hi {
+    transition: opacity 900ms 650ms var(--ease-drift);
+  }
+
+  .wm.is-open .wm__letter > .wm__home {
+    transition: opacity 1100ms 1400ms var(--ease-drift);
+  }
+
+  /* the words scroll inside the letter; the bunny and the close button stay where they are */
+  .wm__scroll {
+    flex: 1;
+    min-width: 0;
+    margin-top: 2.35rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-distant-stars) 35%, transparent) transparent;
+    --fade-top: 0px;
+    --fade-end: 0px;
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-end)), transparent);
+    mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-end)), transparent);
+  }
+
+  .wm__scroll.has-above {
+    --fade-top: 22px;
+  }
+
+  .wm__scroll.has-below {
+    --fade-end: 34px;
+  }
+
+  .wm__scroll:focus-visible {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-cosmic-lavender) 45%, transparent) inset;
+  }
+
+  /* the whole letter is in the keeper's own hand, the same one the rabbit answers in */
+  .wm__letter {
+    display: grid;
+    gap: 1.2rem;
+    padding: 0.5rem 1.75rem 2.2rem;
+    text-align: center;
+    font-family: 'Caveat', var(--font-poetic);
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+
+  .wm__letter p > span {
+    display: block;
+    text-wrap: balance;
+  }
+
+  .wm__hi {
+    font-family: inherit;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+    color: var(--color-stardust);
+    outline: none;
+  }
+
+  /* focus lands here when the letter opens: a quiet ring, and only when opened from the keyboard */
+  .wm__hi:focus-visible {
+    box-shadow: none;
+  }
+
+  .wm[data-kbd] .wm__hi:focus {
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-cosmic-lavender) 45%, transparent);
+  }
+
+  .wm__keep {
+    white-space: nowrap;
+  }
+
+  .wm__twinkle {
+    color: var(--color-cosmic-lavender);
+  }
+
+  .wm__wonder {
+    color: var(--color-stardust);
+  }
+
+  .wm__home {
+    margin-top: 0.6rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-pale-peach);
+  }
+
+  /* ───────── the bunny ───────── */
+  .wm__bunny {
+    position: absolute;
+    top: calc(var(--above) * -1);
+    left: var(--at);
+    width: var(--bunny);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: default; /* nothing hints that it can be touched */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .wm__bunny:focus-visible {
+    border-radius: var(--radius-md);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-cosmic-lavender) 55%, transparent);
+  }
+
+  .wm__ohhi {
+    position: absolute;
+    top: calc(var(--above) * -0.62);
+    left: calc(var(--at) + var(--bunny) * 1.02);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: max-content;
+    font-family: 'Caveat', var(--font-poetic);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--color-pale-peach);
+    rotate: -5deg;
+    transform-origin: 0 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ───────── close ───────── */
+  .wm__close {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-distant-stars);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 300ms var(--ease-cosmic);
+  }
+
+  .wm__close:focus-visible {
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--color-aqua-splash) inset;
+  }
+
+  .wm__close svg {
+    width: 15px;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+  }
+
+  @media (hover: hover) {
+    .wm__close:hover {
+      color: var(--color-stardust);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .wm {
+      --at: 15%;
+    }
+
+    .wm__letter {
+      padding-inline: 1.25rem;
+    }
+  }
+
+  /* short screens (small phones, landscape): leave more room to read */
+  @media (max-height: 560px) {
+    .wm {
+      --bunny: 52px;
+      padding-bottom: 12px;
+    }
+
+    .wm__scroll {
+      margin-top: 1.9rem;
+    }
+  }
+</style>
