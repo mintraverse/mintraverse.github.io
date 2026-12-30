@@ -6,7 +6,7 @@
 
 export type SectionStatus = 'live' | 'coming-soon';
 
-export type GlyphName = 'origin' | 'sky' | 'wonder' | 'wave' | 'orbit' | 'code' | 'moon';
+export type GlyphName = 'origin' | 'sky' | 'wonder' | 'wave' | 'orbit' | 'code' | 'film-camera' | 'moon';
 
 export interface Section {
   /** URL slug, e.g. /sky-archive */
@@ -16,7 +16,7 @@ export interface Section {
   title: string;
   /** one short line under the title */
   kicker: string;
-  /** what lives here, a sentence or two */
+  /** what lives here, a sentence or two. A line break (\n) is kept on the destination card */
   description: string;
   /** optional signature phrase, lowercase, shown in the poetic face */
   signature?: string;
@@ -82,13 +82,14 @@ export const destinations: Section[] = [
     status: 'coming-soon',
   },
   {
-    slug: 'the-lab',
-    deckLine: 'built out of curiosity.',
+    slug: 'light-and-grain',
+    deckLine: 'a perfectionist off duty.',
     index: '05',
-    title: 'The Lab',
-    kicker: 'code & experiments',
-    description: 'Personal projects, half-built ideas, and things I made to see if I could.',
-    glyph: 'code',
+    title: 'Light & Grain',
+    kicker: 'life on film',
+    description: "Places I've been, light I've kept,\nand the rest I left to the film.",
+    signature: 'a perfectionist off duty.',
+    glyph: 'film-camera',
     status: 'coming-soon',
   },
   {
@@ -103,5 +104,17 @@ export const destinations: Section[] = [
     status: 'coming-soon',
   },
 ];
+
+/** The Lab, resting for now: not a destination, kept so it can come back. */
+export const theLab: Section = {
+  slug: 'the-lab',
+  deckLine: 'built out of curiosity.',
+  index: '05',
+  title: 'The Lab',
+  kicker: 'code & experiments',
+  description: 'Personal projects, half-built ideas, and things I made to see if I could.',
+  glyph: 'code',
+  status: 'coming-soon',
+};
 
 export const allSections: Section[] = [origin, ...destinations];

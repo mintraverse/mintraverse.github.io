@@ -25,6 +25,7 @@ const glow: Record<GlyphName, string> = {
   wave: '#b4a7d6', // cosmic lavender
   orbit: '#7fa6d9', // aqua × midnight, a deeper blue
   code: '#9fd3c7', // aqua × stardust
+  'film-camera': '#9fd3c7',
   moon: '#f2c6b6', // pale peach, very low strength
 };
 
@@ -69,7 +70,9 @@ const initialStyle = (i: number) => {
           </span>
           <span class="dcard__title">{s.title.toLowerCase()}</span>
           <span class="dcard__kicker">{s.kicker}</span>
-          <span class="dcard__desc">{s.description}</span>
+          <span class="dcard__desc">
+            {s.description.includes('\n') ? s.description.split('\n').map((l) => <span class="dcard__line">{l} </span>) : s.description}
+          </span>
           <span class:list={['dcard__status', { 'is-soon': s.status !== 'live' }]}>
             <span class="dot" aria-hidden="true" />
             {s.status === 'live' ? 'in orbit' : 'coming into orbit'}
@@ -512,6 +515,12 @@ const initialStyle = (i: number) => {
     line-height: 1.55;
     color: var(--text-secondary);
     max-width: 26ch;
+  }
+
+  /* a description written in lines keeps them; on a narrow card a line may still wrap */
+  .dcard__line {
+    display: block;
+    text-wrap: balance;
   }
 
   .dcard__status {

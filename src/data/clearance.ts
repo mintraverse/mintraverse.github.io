@@ -24,7 +24,7 @@ const ROOMS = {
   '02': 'little-wonders',
   '03': 'soundwaves',
   '04': 'the-observatory',
-  '05': 'the-lab',
+  '05': 'light-and-grain',
   '06': 'quiet-corner',
 } as const;
 

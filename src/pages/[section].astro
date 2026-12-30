@@ -23,7 +23,7 @@ interface Props {
 const { section } = Astro.props;
 ---
 
-<BaseLayout title={section.title} description={`${section.title} — ${section.description}`}>
+<BaseLayout title={section.title} description={`${section.title} — ${section.description.replace('\n', ' ')}`}>
   <section class="soon container" aria-labelledby="soon-title">
     <span class="soon__glyph"><Glyph name={section.glyph} size={44} /></span>
     <p class="label">// {section.index} · {section.kicker}</p>
