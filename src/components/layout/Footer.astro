@@ -2,6 +2,12 @@
 import { site } from '../../data/site';
 import WonderStar from '../cosmos/WonderStar.astro';
 
+interface Props {
+  /** Origin only: the closing lines of the whole journey */
+  journeysEnd?: boolean;
+}
+
+const { journeysEnd = false } = Astro.props;
 const { email, instagram } = site;
 // build-time year as a fallback; the script below swaps in the visitor's real year
 const buildYear = new Date().getFullYear();
@@ -13,8 +19,21 @@ const buildYear = new Date().getFullYear();
     <div class="site-footer__line" aria-hidden="true"></div>
 
     <p class="label site-footer__label">// 03 · transmission</p>
-    <p class="site-footer__poem poetic">a little universe of my own.</p>
-    <p class="site-footer__made">made with curiosity &amp; care.</p>
+    {
+      journeysEnd ? (
+        <p class="site-footer__poem site-footer__poem--end poetic">
+          <span>of all the places in the universe,</span>{' '}
+          <span>
+            you found your way <span class="site-footer__keep">here. :)</span>
+          </span>
+        </p>
+      ) : (
+        <>
+          <p class="site-footer__poem poetic">a little universe of my own.</p>
+          <p class="site-footer__made">made with curiosity &amp; care.</p>
+        </>
+      )
+    }
 
     <div class="site-footer__signal">
       <p class="site-footer__invite">send a signal across the universe.</p>
@@ -63,6 +82,22 @@ const buildYear = new Date().getFullYear();
     font-size: var(--text-2xl);
     color: var(--text);
     line-height: var(--leading-snug);
+  }
+
+  /* two lines, with room around them */
+  .site-footer__poem--end {
+    margin: var(--space-4) calc(var(--space-2) * -1); /* a hair wider, so both lines hold on small phones */
+    font-size: calc(var(--text-2xl) * 0.85); /* a little goodbye, rather than a grand finale */
+  }
+
+  .site-footer__poem--end > span {
+    display: block;
+    text-wrap: balance;
+  }
+
+  /* the smile never lands on a line of its own */
+  .site-footer__keep {
+    white-space: nowrap;
   }
 
   .site-footer__made {

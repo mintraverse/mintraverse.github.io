@@ -18,6 +18,8 @@ export interface Section {
   kicker: string;
   /** what lives here, a sentence or two. A line break (\n) is kept on the destination card */
   description: string;
+  /** the destination card's own text, when it differs from the room's description */
+  cardDescription?: string;
   /** optional signature phrase, lowercase, shown in the poetic face */
   signature?: string;
   /** poetic line under the destination deck on origin */
@@ -40,7 +42,7 @@ export const origin: Section = {
 export const destinations: Section[] = [
   {
     slug: 'sky-archive',
-    deckLine: 'turning pale into pastel, one sky at a time.',
+    deckLine: 'turning pale into pastel, one\u00a0sky\u00a0at\u00a0a\u00a0time.', // the last phrase stays whole when it wraps,
     index: '01',
     title: 'Sky Archive',
     kicker: 'photographs of the sky',
@@ -55,7 +57,7 @@ export const destinations: Section[] = [
     index: '02',
     title: 'Little Wonders',
     kicker: 'tiny joys',
-    description: 'An immersive collection of tiny joys: little things around me that made me smile.',
+    description: 'Things that made me smile\nfor no particular reason.\nMaybe you will, too.',
     signature: 'the extraordinary in the ordinary.',
     glyph: 'wonder',
     status: 'live',
@@ -66,7 +68,7 @@ export const destinations: Section[] = [
     index: '03',
     title: 'Soundwaves',
     kicker: 'music & memories',
-    description: 'Songs I keep coming back to, live music, and the moments in between.',
+    description: 'Songs on repeat, nights\nin the crowd, and memories\nthat still sound like music.',
     signature: 'some feelings travel better through sound.',
     glyph: 'wave',
     status: 'live',
@@ -78,6 +80,7 @@ export const destinations: Section[] = [
     title: 'The Observatory',
     kicker: 'astronomy & science',
     description: 'Notes from looking further: stars, orbits, and the science of how it all works.',
+    cardDescription: 'A tiny speck of stardust with infinite curiosity.',
     glyph: 'orbit',
     status: 'coming-soon',
   },
@@ -94,11 +97,12 @@ export const destinations: Section[] = [
   },
   {
     slug: 'quiet-corner',
-    deckLine: 'a little corner of the sky.',
+    deckLine: 'even the universe takes a breath.',
     index: '06',
     title: 'Quiet Corner',
     kicker: 'a place to breathe',
     description: 'A soft, comforting little space for when the world is a bit too loud.',
+    cardDescription: 'Just stay for a little while.',
     signature: 'even in an expanding universe, it’s okay to stay still for a while.',
     glyph: 'moon',
     status: 'coming-soon',

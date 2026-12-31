@@ -29,6 +29,8 @@ const glow: Record<GlyphName, string> = {
   moon: '#f2c6b6', // pale peach, very low strength
 };
 
+const cardText = (s: Section) => s.cardDescription ?? s.description;
+
 /* same maths as the script, so the first paint already shows the deck (no layout shift) */
 const offset = (i: number) => (((i % n) + n + n / 2) % n) - n / 2;
 const initialStyle = (i: number) => {
@@ -71,7 +73,7 @@ const initialStyle = (i: number) => {
           <span class="dcard__title">{s.title.toLowerCase()}</span>
           <span class="dcard__kicker">{s.kicker}</span>
           <span class="dcard__desc">
-            {s.description.includes('\n') ? s.description.split('\n').map((l) => <span class="dcard__line">{l} </span>) : s.description}
+            {cardText(s).includes('\n') ? cardText(s).split('\n').map((l) => <span class="dcard__line">{l} </span>) : cardText(s)}
           </span>
           <span class:list={['dcard__status', { 'is-soon': s.status !== 'live' }]}>
             <span class="dot" aria-hidden="true" />
