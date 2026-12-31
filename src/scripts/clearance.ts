@@ -5,6 +5,10 @@
  * no storage, no log. The only thing remembered is which room IDs this tab has cleared
  * (sessionStorage, or memory when storage is unusable). The six digits never unlock anything;
  * the little star by the moon rabbit's ear does.
+ *
+ * The private constellation (Origin only, opened by a star near the end of the page) is the same
+ * panel saying less. The same rules: its digits never unlock anything, the rabbit's star does.
+ * A hidden way in, not a lock: the address below is public, and so is the place it leads to.
  */
 
 interface Room {
@@ -31,6 +35,10 @@ export const DECK_AT_KEY = 'mintraverse.deck.at';
  */
 const T = { glow: 300, fold: 500, hush: 2300, welcome: 2800, leave: 3900, travel: 4300 };
 const VERIFY_MS = 800;
+/** the private constellation: the star glows for a moment before the panel comes */
+const FOUND_MS = 480;
+/** where it leads: a place of its own, outside this site's build */
+const UNCHARTED = 'https://mintraverse.space/whenyouknowyouknow/';
 
 export function mountClearance() {
   const dlg = document.querySelector<HTMLDialogElement>('dialog[data-clr]');
@@ -47,6 +55,7 @@ export function mountClearance() {
     sys: $<HTMLElement>('[data-clr-sys]'),
     code: $<HTMLElement>('[data-clr-code]'),
     heading: $<HTMLElement>('[data-clr-heading]'),
+    verse: $<HTMLElement | null>('[data-clr-verse]'),
     num: $<HTMLElement>('[data-clr-num]'),
     room: $<HTMLElement>('[data-clr-room]'),
     statusText: $<HTMLElement>('[data-clr-status-text]'),
@@ -65,8 +74,10 @@ export function mountClearance() {
     live: $<HTMLElement>('[data-clr-live]'),
     panel: $<HTMLElement>('[data-clr-panel]'),
     feedback: $<HTMLElement>('[data-clr-feedback]'),
+    hint: $<HTMLElement>('.clr__hint'),
   };
   const WHISPER = el.whisper.textContent ?? '';
+  const HINT = el.hint.textContent ?? '';
 
   // ───────── which rooms this tab has cleared ─────────
   const memory = new Set<string>();
@@ -102,6 +113,7 @@ export function mountClearance() {
 
   // ───────── state ─────────
   let room: Room | null = null;
+  let secret = false; // the private constellation, not a room
   let mode: 'link' | 'direct' = 'link';
   let dest = '';
   let opener: HTMLElement | null = null;
@@ -165,7 +177,7 @@ export function mountClearance() {
   const paintSlots = () => {
     const v = el.input.value;
     el.slots.forEach((s, i) => {
-      s.textContent = v[i] ?? '·';
+      s.textContent = v[i] ?? (secret ? '○' : '·');
       s.classList.toggle('is-filled', i < v.length);
       s.classList.toggle('is-caret', i === v.length);
     });
@@ -226,8 +238,9 @@ export function mountClearance() {
       typed = '';
       paintSlots();
       el.go.removeAttribute('aria-disabled');
-      setFeedback('unrecognised signal.', 'these coordinates lead nowhere.', true);
-      say('unrecognised signal. these coordinates lead nowhere.');
+      const refusal = secret ? 'this constellation remains a secret.' : 'these coordinates lead nowhere.';
+      setFeedback('unrecognised signal.', refusal, true);
+      say(`unrecognised signal. ${refusal}`);
     }, VERIFY_MS);
   });
 
@@ -242,6 +255,21 @@ export function mountClearance() {
   });
 
   // ───────── open / close ─────────
+  /** the panel as a room's, or as the private constellation's */
+  const dress = (asSecret: boolean) => {
+    secret = asSecret;
+    dlg.classList.toggle('is-private', secret);
+    dlg.setAttribute('aria-labelledby', secret ? 'clr-verse' : 'clr-title');
+    el.hint.textContent = secret ? 'six digits. one hidden orbit.' : HINT;
+    el.statusText.textContent = 'clearance required';
+    el.whisper.textContent = secret ? 'if you know, you know.' : WHISPER;
+    el.whisper.classList.remove('is-swapping');
+    dlg.classList.remove('is-granted', 'is-glowing', 'is-wiggling', 'is-twinkling', 'is-welcome', 'is-leaving');
+    el.request.inert = false;
+    el.back.tabIndex = 0;
+    resetForm();
+  };
+
   const fill = (r: Room) => {
     el.sys.textContent = `0${r.id}`;
     el.code.textContent = r.clr;
@@ -251,13 +279,7 @@ export function mountClearance() {
     const subject = `[mintraverse] clearance request · ${r.clr} · ${r.title}`;
     el.mail.href = `mailto:${cfg.email}?subject=${encodeURIComponent(subject)}`;
     el.copy.textContent = 'copy address';
-    el.statusText.textContent = 'clearance required';
-    el.whisper.textContent = WHISPER;
-    el.whisper.classList.remove('is-swapping');
-    dlg.classList.remove('is-granted', 'is-glowing', 'is-wiggling', 'is-twinkling', 'is-welcome', 'is-leaving');
-    el.request.inert = false;
-    el.back.tabIndex = 0;
-    resetForm();
+    dress(false);
   };
 
   const lockScroll = (on: boolean) => {
@@ -279,13 +301,17 @@ export function mountClearance() {
     dest = href;
     opener = from;
     fill(r);
-    dlg!.toggleAttribute('data-kbd', how === 'link' && viaKeys);
+    present(how === 'link' && viaKeys);
+  }
+
+  function present(ring: boolean) {
+    dlg!.toggleAttribute('data-kbd', ring);
     if (!dlg!.open) dlg!.showModal();
     fitViewport();
     lockScroll(true);
     void dlg!.offsetWidth; // start the fade from the closed look, without waiting a frame
     dlg!.classList.add('is-open');
-    el.heading.focus({ preventScroll: true }); // the heading, never the field: no keyboard pops up by itself
+    (secret ? el.verse! : el.heading).focus({ preventScroll: true }); // the heading, never the field: no keyboard pops up by itself
   }
 
   /** shut the panel without going anywhere */
@@ -298,6 +324,7 @@ export function mountClearance() {
       fitViewport();
       lockScroll(false);
       resetForm();
+      opener?.classList.remove('is-lit');
       opener?.focus({ preventScroll: true });
       opener = null;
       room = null;
@@ -353,18 +380,20 @@ export function mountClearance() {
   });
 
   // ───────── the moon rabbit's secret: its little star ─────────
-  el.star.addEventListener('click', () => {
-    if (!room || granting) return;
+  el.star.addEventListener('click', grant);
+
+  function grant() {
+    if (granting || !(room || secret)) return;
     granting = true;
     stopTimers();
     resetForm();
     const r = room;
     // 0–400: the star twinkles champagne, the ear wiggles
-    dlg.classList.add('is-twinkling', 'is-wiggling');
-    later(400, () => dlg.classList.remove('is-twinkling', 'is-wiggling'));
+    dlg!.classList.add('is-twinkling', 'is-wiggling');
+    later(400, () => dlg!.classList.remove('is-twinkling', 'is-wiggling'));
     // 300–700: the moon glows mint
     later(T.glow, () => {
-      dlg.classList.add('is-glowing');
+      dlg!.classList.add('is-glowing');
       el.statusText.textContent = '✦ clearance granted.';
     });
     // 500–850: everything about asking fades and the panel folds
@@ -372,7 +401,7 @@ export function mountClearance() {
       if (el.request.contains(document.activeElement)) el.star.focus({ preventScroll: true });
       el.request.inert = true; // nothing left to ask for
       el.back.tabIndex = -1;
-      dlg.classList.add('is-granted');
+      dlg!.classList.add('is-granted');
     });
     // 850–2300: the panel has settled; time to read the old whisper
     // 2300–2800: then it fades away
@@ -380,14 +409,14 @@ export function mountClearance() {
     // 2800–3300: welcome home appears, the light under the moon grows
     later(T.welcome, () => {
       el.whisper.textContent = 'welcome home, mintra.';
-      dlg.classList.add('is-welcome');
+      dlg!.classList.add('is-welcome');
       el.whisper.classList.remove('is-swapping');
       say('clearance granted. welcome home, mintra.');
     });
     // 3300–3900: a moment to read it. 3900–4300: the panel fades into the room
-    later(T.leave, () => dlg.classList.add('is-leaving'));
-    later(T.travel, () => travel(r));
-  });
+    later(T.leave, () => dlg!.classList.add('is-leaving'));
+    later(T.travel, () => (r ? travel(r) : location.assign(UNCHARTED))); // the private one is never remembered
+  }
 
   function travel(r: Room) {
     const kept = remember(r.id); // only now: the journey is really happening
@@ -405,6 +434,32 @@ export function mountClearance() {
     root.removeAttribute('data-clr-hold');
     shut();
   }
+
+  // ───────── the private constellation: a star that is not on the map ─────────
+  const quiet = document.querySelector<HTMLButtonElement>('[data-clr-private-open]');
+  let finding = 0;
+  quiet?.addEventListener('click', () => {
+    if (finding || dlg.open || !el.verse) return;
+    const ring = viaKeys;
+    quiet.classList.add('is-lit');
+    finding = window.setTimeout(
+      () => {
+        finding = 0;
+        if (document.querySelector('dialog[open]')) return quiet.classList.remove('is-lit');
+        clearTimeout(closing);
+        stopTimers();
+        granting = false;
+        room = null;
+        mode = 'link';
+        dest = '';
+        opener = quiet;
+        el.star.setAttribute('aria-label', 'moon rabbit · enter the private constellation');
+        dress(true);
+        present(ring);
+      },
+      reduce.matches ? 0 : FOUND_MS,
+    );
+  });
 
   // ───────── every way into a room ─────────
   document.addEventListener('click', (e) => {
@@ -447,6 +502,7 @@ export function mountClearance() {
       dlg.classList.remove('is-open');
       dlg.close();
       lockScroll(false);
+      quiet?.classList.remove('is-lit');
     }
     // this page is a room (set at build): if the tab no longer holds its clearance, hold again
     const here = cfg.rooms.find((x) => x.id === root.dataset.clrPage);

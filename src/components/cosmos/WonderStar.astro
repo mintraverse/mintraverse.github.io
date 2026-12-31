@@ -4,21 +4,32 @@
  * Click, tap or press Enter to reveal a little wonder (see LittleWonders.astro).
  * Place it inside a positioned parent and give it a position, e.g.
  *   <WonderStar style="top: 22%; left: 12%;" />
+ *
+ * Two stars on Origin have a story of their own instead of a message (`opens`):
+ *   letter         → who's mintra? (scripts/whos-mintra.ts)
+ *   constellation  → the private constellation (scripts/clearance.ts)
  */
 interface Props {
   style: string;
   /** seconds to offset the twinkle so stars don't pulse in sync */
   delay?: number;
+  /** what this star opens; without it, a little wonder */
+  opens?: 'letter' | 'constellation';
+  /** the accessible name */
+  label?: string;
 }
 
-const { style, delay = 0 } = Astro.props;
+const { style, delay = 0, opens, label = 'a little star' } = Astro.props;
 ---
 
 <button
   type="button"
-  class="wonder-star"
-  data-wonder-star
-  aria-label="a little star"
+  class:list={['wonder-star', opens && 'wonder-star--door', opens === 'letter' && 'wonder-star--glint']}
+  data-wonder-star={opens ? undefined : ''}
+  data-wm-open={opens === 'letter' ? '' : undefined}
+  data-clr-private-open={opens === 'constellation' ? '' : undefined}
+  aria-haspopup={opens ? 'dialog' : undefined}
+  aria-label={label}
   style={`${style} --twinkle-delay:${delay}s;`}
 >
   <span class="wonder-star__light" aria-hidden="true"></span>
@@ -68,6 +79,52 @@ const { style, delay = 0 } = Astro.props;
 
   .wonder-star:focus-visible {
     box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+
+  /* it opens something: a full 44px to touch, the same star to see */
+  .wonder-star--door {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+  }
+
+  /* for whoever watches the sky long enough: a soft aqua glint, every 17 seconds */
+  .wonder-star--glint::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 22px;
+    height: 22px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--accent) 75%, transparent) 0 6%,
+      color-mix(in oklab, var(--accent) 26%, transparent) 22%,
+      transparent 68%
+    );
+    pointer-events: none;
+    opacity: 0;
+    animation: wonder-glint 17s 5s ease-in-out infinite;
+  }
+
+  @keyframes wonder-glint {
+    0%,
+    13%,
+    100% {
+      opacity: 0;
+      scale: 0.7;
+    }
+    5% {
+      opacity: 0.85;
+      scale: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wonder-star--glint::after {
+      animation: none;
+    }
   }
 
   @keyframes wonder-twinkle {

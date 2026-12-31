@@ -4,6 +4,8 @@
  */
 
 const CLOSE_MS = 650;
+/** the star that opens the letter glows for a moment first */
+const GLOW_MS = 320;
 
 /** the rabbit's hello, in ms after it is touched (the parts overlap on purpose) */
 const HI = {
@@ -230,6 +232,7 @@ export function mountWhosMintra() {
     root.classList.remove('wm-dim');
     if (dlg.open) dlg.close();
     lockScroll(false);
+    opener.classList.remove('is-lit');
     opener.focus({ preventScroll: true });
   };
   const close = () => {
@@ -240,7 +243,19 @@ export function mountWhosMintra() {
     else closing = window.setTimeout(finish, CLOSE_MS);
   };
 
-  opener.addEventListener('click', open);
+  let glowing = 0;
+  opener.addEventListener('click', () => {
+    if (glowing || dlg.open) return;
+    opener.classList.add('is-lit');
+    glowing = window.setTimeout(
+      () => {
+        glowing = 0;
+        open();
+        if (!dlg.open) opener.classList.remove('is-lit');
+      },
+      reduce.matches ? 0 : GLOW_MS,
+    );
+  });
   closeBtn.addEventListener('click', close);
   dlg.addEventListener('cancel', (e) => {
     e.preventDefault(); // Escape: our own, softer close

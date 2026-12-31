@@ -14,7 +14,13 @@ const buildYear = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <WonderStar style="top: 34%; left: 18%;" delay={3.4} />
+  {/* on Origin this one leads somewhere that is not on the map */}
+  <WonderStar
+    style="top: 34%; left: 18%;"
+    delay={3.4}
+    opens={journeysEnd ? 'constellation' : undefined}
+    label={journeysEnd ? 'a quiet little star' : undefined}
+  />
   <div class="container site-footer__inner" data-reveal>
     <div class="site-footer__line" aria-hidden="true"></div>
 

@@ -7,6 +7,12 @@
 import { clearance, clearanceClientConfig } from '../../data/clearance';
 import MoonRabbit from './MoonRabbit.astro';
 
+interface Props {
+  /** Origin only: the panel can also be the door to the private constellation */
+  constellation?: boolean;
+}
+const { constellation = false } = Astro.props;
+
 const config = clearanceClientConfig();
 ---
 
@@ -15,9 +21,25 @@ const config = clearanceClientConfig();
     <dialog class="clr" data-clr data-clr-config={JSON.stringify(config)} aria-labelledby="clr-title">
       <div class="clr__panel" data-clr-panel>
         <div class="clr__top">
-          <span>// navigation system · <span data-clr-sys>001</span></span>
+          <span class="clr__system">// navigation system · <span data-clr-sys>001</span></span>
+          {constellation && <span class="clr__uncharted">// uncharted orbit</span>}
           <span class="clr__code" data-clr-code>CLR-01</span>
         </div>
+
+        {
+          constellation && (
+            <div class="clr__private">
+              <h2 class="clr__verse" id="clr-verse" tabindex="-1" data-clr-verse>
+                <span>some stars belong to</span> <span>
+                  a private constellation.
+                  <svg class="clr__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 1Q13.1 10.9 23 12Q13.1 13.1 12 23Q10.9 13.1 1 12Q10.9 10.9 12 1Z" />
+                  </svg>
+                </span>
+              </h2>
+            </div>
+          )
+        }
 
         <h2 class="clr__title" id="clr-title" tabindex="-1" data-clr-heading>
           <span class="clr__dest">destination <span data-clr-num>01</span></span>
@@ -658,6 +680,90 @@ const config = clearanceClientConfig();
     }
   }
 
+  /* ───────── the private constellation (Origin only): the same panel, saying less ───────── */
+  .clr__private,
+  .clr__uncharted,
+  .clr.is-private .clr__system,
+  .clr.is-private .clr__title,
+  .clr.is-private .clr__code,
+  .clr.is-private .clr__body,
+  .clr.is-private .clr__send {
+    display: none;
+  }
+
+  .clr.is-private .clr__private {
+    display: block;
+    margin-top: 1.1rem;
+  }
+
+  .clr.is-private .clr__uncharted {
+    display: inline;
+  }
+
+  /* found, not opened: it comes in slower than a room's panel */
+  dialog.clr.is-private {
+    transition-duration: 700ms;
+  }
+
+  .clr.is-private .clr__panel {
+    transition-duration: 800ms;
+  }
+
+  .clr__mark {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    margin: -4px 0 0 0.15em;
+    vertical-align: middle;
+    overflow: visible;
+    fill: var(--color-aqua-splash);
+    filter: drop-shadow(0 0 5px rgb(133 224 212 / 0.55));
+    animation: clr-mark 6s ease-in-out infinite;
+    transition: filter 900ms ease-in-out;
+  }
+
+  @keyframes clr-mark {
+    50% {
+      opacity: 0.68;
+      transform: scale(0.94);
+    }
+  }
+
+  .clr__mark path {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .clr__verse {
+    margin: 0;
+    font-family: var(--font-poetic);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: 0;
+    color: var(--color-cosmic-lavender);
+    outline: none;
+  }
+
+  .clr__verse span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .clr:not([data-kbd]) .clr__verse:focus-visible {
+    box-shadow: none;
+  }
+
+  .clr.is-private .clr__slot:not(.is-filled) {
+    font-size: 0.72rem;
+  }
+
+  .clr.is-private.is-granted .clr__mark {
+    animation: none;
+    filter: drop-shadow(0 0 4px rgb(133 224 212 / 0.9)) drop-shadow(0 0 16px rgb(133 224 212 / 0.6));
+  }
+
   @media (max-width: 380px) {
     .clr__panel {
       padding: 1.1rem 1rem 0.75rem;
@@ -674,6 +780,10 @@ const config = clearanceClientConfig();
 
   /* short screens (320×568 and phones with the keypad up): the rabbit stays in view */
   @media (max-height: 640px) {
+    .clr.is-private .clr__private {
+      margin-top: 0.65rem;
+    }
+
     dialog.clr {
       padding-top: max(12px, env(safe-area-inset-top));
       padding-bottom: max(12px, env(safe-area-inset-bottom));
@@ -744,8 +854,13 @@ const config = clearanceClientConfig();
     .clr__whisper,
     .clr__request,
     .clr__star svg,
+    .clr__mark,
     .mr__moon {
       transition: none !important;
+    }
+
+    .clr__mark {
+      animation: none;
     }
 
     .clr__panel {

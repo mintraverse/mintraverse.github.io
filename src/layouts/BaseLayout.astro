@@ -120,7 +120,7 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
       {!immersive && <Footer journeysEnd={journeysEnd} />}
     </div>
     <LittleWonders />
-    <Clearance />
+    <Clearance constellation={journeysEnd} />
 
     <script>
       import { installImageProtection } from '../scripts/image-protection';
