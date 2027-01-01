@@ -5,11 +5,11 @@
       "image": "assets/wonders/wonder-0001.webp",
       "thumbnail": "assets/wonders/thumbs/wonder-0001.webp",
       "palette": [
-        "#656C96",
-        "#45475E",
-        "#8688A6",
-        "#C18084",
-        "#A9A4B2"
+        "#616994",
+        "#43475F",
+        "#7F86A7",
+        "#A6A2B2",
+        "#AE7B8B"
       ],
       "room": true,
       "quietCorner": true
