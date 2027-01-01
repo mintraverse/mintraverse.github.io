@@ -1,0 +1,165 @@
+/* PROTOTYPE · light & grain. Scoped by page.astro; what the script draws is reached with :global() */
+.lg { position: relative; --edge: 600ms; }
+.lg[data-following] { --edge: 230ms; } /* led by the arrows: it has to answer at once */
+
+/* ───────── the top: room 03's words, its type, sizes, spacing and the way they come in (soundwaves.astro, .sw__*) ───────── */
+.room-top { position: absolute; inset: 0 0 auto 0; padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-5) + 2.15rem); pointer-events: none; }
+.room-top__name { white-space: nowrap; } /* on the smallest phones the name goes down whole */
+.intro { padding-top: calc(env(safe-area-inset-top, 0px) + clamp(7.5rem, 22vh, 13rem)); text-align: center; }
+.intro__eyebrow {
+  font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--tracking-mono); color: var(--color-distant-stars);
+  animation: fade-in 1.8s 300ms var(--ease-drift) both;
+}
+.intro__title {
+  margin-top: var(--space-4); font-family: var(--font-heading); font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5.25rem); font-weight: 400; line-height: 1;
+  letter-spacing: -0.02em; color: var(--text); animation: fade-in 2s 550ms var(--ease-drift) both;
+}
+.intro__line { margin-top: var(--space-4); font-size: clamp(1.3rem, 1.05rem + 1vw, 1.9rem); line-height: 1.3; color: var(--warm); text-wrap: balance; animation: fade-in 2s 850ms var(--ease-drift) both; }
+/* a short piece of the line room 01 draws under its words */
+.intro__rule { display: block; width: 3.5rem; height: 1px; margin: var(--space-6) auto 0; background: var(--border-strong); animation: fade-in 2s 1050ms var(--ease-drift) both; }
+.lg[data-rule='off'] .intro__rule { display: none; }
+@media (max-height: 520px) { .room-top { display: none; } .intro { padding-top: calc(env(safe-area-inset-top, 0px) + 3.25rem); } }
+
+/* ───────── palette ───────── */
+/* two copies, never travelling and never clearly both there: room.ts brings one when the other has all but gone */
+.lg { --in: 600ms; --out: 450ms; }
+.lg[data-fade='current'] { --in: 350ms; --out: 250ms; }
+.lg[data-fade='dreamy'] { --in: 900ms; --out: 700ms; }
+.palette { --dot: 24px; --touch: 40px; display: grid; justify-items: center; opacity: 0; pointer-events: none; transition: opacity var(--out) ease-in-out; }
+.palette[data-on] { opacity: 1; pointer-events: auto; transition-duration: var(--in); }
+.lg[data-linked] .palette { transition: none; } /* room.ts sets the opacity itself, from the scrolling */
+.palette--head { position: relative; margin-top: var(--space-6); padding-inline: var(--page-gutter); }
+.palette__words { margin-bottom: var(--space-2); }
+.lg[data-rule='off'] .palette--head { margin-top: var(--space-7); }
+/* when the page opens they come in after the words, one breath later each. On the parts, so the palette's own fade stays free */
+.palette--head .palette__words { animation: fade-in 2s 1250ms var(--ease-drift) both; }
+.palette--head .palette__dots { animation: fade-in 2s 1400ms var(--ease-drift) both; }
+.table__head { animation: fade-in 2s 1550ms var(--ease-drift) both; }
+@media (prefers-reduced-motion: reduce) { .palette--head :is(.palette__words, .palette__dots), .table__head { animation: none; } }
+/* the dots carry 8px of touch space of their own, which the words did not */
+.lg[data-label='off'] .palette__words { display: none; }
+.lg[data-label='off'] .palette--head { margin-top: calc(var(--space-6) - 8px); }
+.lg[data-label='off'][data-rule='off'] .palette--head { margin-top: calc(var(--space-7) - 8px); }
+.palette__dots { display: flex; justify-content: center; }
+/* in the middle of the screen, or higher when the navigation under it would not fit */
+.palette--float { --dot: 16px; --touch: 32px; --half: calc(var(--n) * var(--touch) / 2); position: fixed; z-index: 6; right: 14px; top: max(calc(var(--half) + 8px), min(50vh, calc(100vh - var(--half) - 148px))); translate: 0 -50%; }
+.palette--float .palette__dots { flex-direction: column; }
+@media (max-height: 560px) { .palette--float { --touch: 25px; } }
+
+/* the way from one photograph to the next. It has its own place, so nothing moves when it comes */
+.nav { position: absolute; top: 100%; left: 50%; translate: -50% 0; display: flex; align-items: center; opacity: 0; pointer-events: none; transition: opacity var(--out) ease-in-out; color: var(--text-secondary); }
+/* its own fade is only for choosing and clearing; coming and going, it is one with its palette */
+.lg[data-following] .nav { opacity: 1; transition-duration: var(--in); }
+.lg[data-following] .palette[data-on] .nav { pointer-events: auto; }
+.nav button { display: grid; place-items: center; width: 36px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; transition: color 250ms, opacity 250ms ease-in-out, visibility 0s; }
+.nav button[data-gone] { opacity: 0 !important; visibility: hidden; transition: opacity 250ms ease-in-out, visibility 0s 250ms; }
+.nav button[aria-disabled='true'] { opacity: 0.28; cursor: default; }
+.nav svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.nav__at { min-width: 3.6rem; font-family: var(--font-mono); font-size: 11px; line-height: 1; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .nav button:not([aria-disabled='true']):hover { color: var(--accent); } }
+@media (min-width: 720px) {
+  .palette--float .nav { flex-direction: column; padding-top: 10px; }
+  .palette--float .nav__at { min-width: 0; padding-block: 5px; font-size: 10px; letter-spacing: -0.04em; }
+}
+
+/* how the dots are drawn. What they find never changes */
+.lg[data-tone='original'] :is(.dot, .frame__colours i) { --c: var(--original); }
+.lg[data-tone='muted'] :is(.dot, .frame__colours i) { --c: var(--muted); }
+.lg[data-tone='pastel'] :is(.dot, .frame__colours i) { --c: var(--pastel); }
+.lg[data-tone='mintraverse'] :is(.dot, .frame__colours i) { --c: var(--mintraverse); }
+
+.dot { display: grid; place-items: center; width: var(--touch); height: var(--touch); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.dot:focus-visible { border-radius: 50%; }
+.dot__ink {
+  position: relative; display: block; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--c);
+  box-shadow: inset 0 0 0 1px rgb(232 237 245 / 0.22); transition: opacity 420ms var(--ease-drift), background-color 420ms var(--ease-drift);
+}
+/* chosen: a ring, so it never depends on colour alone */
+.dot__ink::after { content: ''; position: absolute; inset: -5px; border: 1.5px solid var(--accent); border-radius: 50%; opacity: 0; transition: opacity 300ms ease-in-out; }
+.dot[aria-pressed='true'] .dot__ink::after { opacity: 1; }
+.lg[data-following] .dot[aria-pressed='false'] .dot__ink { opacity: 0.68; }
+@media (hover: hover) { .dot:hover .dot__ink::after { opacity: 0.45; } .dot[aria-pressed='true']:hover .dot__ink::after { opacity: 1; } .lg[data-following] .dot[aria-pressed='false']:hover .dot__ink { opacity: 0.9; } }
+
+/* ───────── the table ───────── */
+.table { max-width: 100rem; margin-inline: auto; padding-inline: 4.25rem; }
+.table__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); margin: var(--space-7) 0 var(--space-4); }
+/* .label as it is, like `// daily transmission` in room 01: only what an h2 brings along is taken off */
+.table__head h2 { white-space: nowrap; font-weight: 400; line-height: inherit; }
+.table__count { position: relative; text-align: right; white-space: nowrap; }
+.frames { position: relative; margin: 0; padding: 0; list-style: none; }
+.lg:not([data-ready]) .frames { min-height: 100vh; visibility: hidden; }
+.frame { position: absolute; cursor: default; contain: layout style; }
+.frame__film { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.frame__pic { position: absolute; inset: var(--py) var(--px); background: #070a14; border-radius: 1px; overflow: hidden; }
+.frame__pic img { display: block; width: 100%; height: 100%; opacity: 1; transition: opacity 620ms var(--ease-drift) var(--d, 0ms); }
+.frame[data-kind='own'] .frame__pic { box-shadow: 0 0 0 1px rgb(214 224 250 / 0.12); transition: box-shadow var(--edge) var(--ease-drift); }
+
+.frame[data-kind='clean'] .frame__pic { transition: box-shadow var(--edge) var(--ease-drift); }
+
+/* film: midnight blue you can see through; the holes are really missing, so the sky shows in them */
+.frame :global(.film__sheet) { fill: rgb(24 35 66 / 0.8); transition: fill 620ms var(--ease-drift) var(--d, 0ms); }
+.frame :global(.film__rim) { fill: none; stroke: rgb(214 224 250 / 0.34); stroke-width: 0.7; transition: stroke var(--edge) var(--ease-drift); }
+.frame :global(.film__edge) { fill: none; stroke: rgb(214 224 250 / 0.1); stroke-width: 1; transition: stroke var(--edge) var(--ease-drift); }
+.frame :global(.film__ink) { fill: #c2a06a; opacity: 0.8; font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.1em; transition: opacity var(--edge) var(--ease-drift); }
+.frame :global(.mount) { fill: #10141f; stroke: rgb(214 224 250 / 0.16); transition: stroke var(--edge) var(--ease-drift); }
+.frame :global(.mount__lip) { fill: none; stroke: rgb(0 0 0 / 0.6); stroke-width: 2; }
+.frame :global(.mount__no) { fill: #c2a06a; opacity: 0.7; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; }
+.frame__no { transition: opacity var(--edge) var(--ease-drift); position: absolute; left: 1px; top: calc(100% + 5px); font-family: var(--font-mono); font-size: 9px; line-height: 1; letter-spacing: 0.1em; color: #c2a06a; opacity: 0.8; }
+.frame:is([data-kind='mount'], [data-kind='film']) .frame__no { display: none; }
+
+/* the photograph's own colours, in the space already under it */
+.frame__colours { position: absolute; left: 50%; top: calc(100% + 9px); translate: -50% 0; display: flex; gap: 7px; opacity: 0; transition: opacity var(--edge) var(--ease-drift); pointer-events: none; }
+.frame__colours i { background: var(--c); width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(232 237 245 / 0.2); }
+
+/* light */
+.frame.is-near .frame__pic img { opacity: 0.93; }
+.frame.is-dim .frame__pic img { opacity: 0.16; }
+.frame.is-waiting .frame__pic img { opacity: 0.1; transition: none; }
+.frame.is-waiting :global(.film__sheet) { fill: rgb(20 29 53 / 0.55); transition: none; }
+.lg[data-opening='on'] .frame__pic img { transition-duration: 900ms; }
+.frame.is-dim :global(.film__ink), .frame.is-dim .frame__no { opacity: 0.35; }
+/* the one photograph that is looked at: under the mouse, or reached by following a colour (room.ts: never two) */
+.frame.is-shown :global(.film__rim) { stroke: rgb(133 224 212 / 0.75); }
+.frame.is-shown :global(.film__edge), .frame.is-shown :global(.mount) { stroke: rgb(133 224 212 / 0.5); }
+.frame:is([data-kind='own'], [data-kind='clean']).is-shown .frame__pic { box-shadow: 0 0 0 1px rgb(133 224 212 / 0.55); }
+.frame.is-shown :global(.film__ink), .frame.is-shown .frame__no { opacity: 1; }
+.frame.is-shown .frame__colours { opacity: 1; }
+
+/* behind everything: it warms the sky and the holes, never a photograph */
+.leak {
+  position: fixed; z-index: -1; width: 38vw; min-width: 260px; height: 62vh; opacity: 0; pointer-events: none; rotate: var(--turn, 0deg);
+  background: radial-gradient(closest-side, rgb(242 198 182 / 0.42), rgb(242 198 182 / 0.14) 55%, transparent);
+}
+
+.empty { display: grid; justify-items: center; gap: var(--space-4); padding-block: var(--space-9) var(--space-7); text-align: center; }
+.empty__text { font-size: var(--text-2xl); line-height: var(--leading-snug); color: var(--warm); text-wrap: balance; }
+
+@media (max-width: 719px) {
+  /* the name of the colour goes under the number, in room that is always there */
+  .table__count :global(.sep) { display: none; }
+  .table__count :global(.name) { position: absolute; right: 0; top: 100%; }
+  .table { padding-inline: var(--page-gutter); }
+  .palette--head { --dot: 20px; padding-inline: var(--space-3); }
+  /* every dot keeps its own touch space; the row shares the width */
+  .palette { grid-template-columns: minmax(0, 1fr); }
+  .palette .palette__dots { flex-direction: row; width: 100%; max-width: 30rem; }
+  .palette .dot { flex: 1 1 0; min-width: 0; max-width: 44px; height: 44px; }
+  .palette--float { inset: 0 0 auto; translate: none; padding: env(safe-area-inset-top) var(--space-3) 0; }
+  /* the dark behind the dots, and a taller one for when the navigation is there: each only fades */
+  .palette--float::before, .palette--float::after { content: ''; position: absolute; inset: 0 0 -14px; z-index: -1; background: linear-gradient(rgb(9 13 26 / 0.94) 62%, transparent); pointer-events: none; }
+  .palette--float::after { bottom: -50px; background: linear-gradient(rgb(9 13 26 / 0.94) 76%, transparent); opacity: 0; transition: opacity var(--out) ease-in-out; }
+  .lg[data-following] .palette--float::after { opacity: 1; transition-duration: var(--in); }
+  .nav { margin-top: -6px; }
+  .nav button { width: 48px; height: 44px; }
+  /* room for it under the title, always the same */
+  .table__head { margin-block: 2.75rem calc(var(--space-3) + 1.65 * var(--text-xs)); }
+}
+
+/* ───────── dev only ───────── */
+.dev { max-height: calc(100vh - 24px); overflow: auto; position: fixed; left: 12px; bottom: 12px; z-index: 40; width: max-content; max-width: min(17rem, calc(100vw - 24px)); padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: rgb(12 17 32 / 0.94); font: 11px/1.5 var(--font-mono); color: var(--text-secondary); }
+.dev summary { cursor: pointer; color: var(--text-muted); }
+.dev fieldset { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; padding: 0; border: 0; }
+.dev legend { margin-bottom: 3px; color: var(--text-muted); }
+.dev button, .dev a { padding: 3px 8px; border: 1px solid var(--border-strong); border-radius: 6px; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.dev [aria-pressed='true'], .dev [aria-current] { border-color: var(--accent); color: var(--accent); }
+.dev p { margin-top: 8px; color: var(--text-muted); }
