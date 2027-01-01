@@ -30,7 +30,9 @@ interface Props {
   immersive?: boolean;
   /** the landing page: a small note for anyone who reads the source */
   sourceNote?: boolean;
-  /** Origin and Sky Archive: the closing lines of the journey in the footer */
+  /** a scrolling room that ends with the copyright line alone, no transmission (Sky Archive) */
+  quietEnd?: boolean;
+  /** Origin only: the closing lines of the journey in the footer */
   journeysEnd?: boolean;
   /** Origin only: the footer star opens the private constellation */
   constellation?: boolean;
@@ -42,6 +44,7 @@ const {
   showHeaderLogo = true,
   immersive = false,
   sourceNote = false,
+  quietEnd = false,
   journeysEnd = false,
   constellation = false,
 } = Astro.props;
@@ -119,7 +122,7 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
       <main id="main">
         <slot />
       </main>
-      {!immersive && <Footer journeysEnd={journeysEnd} constellation={constellation} />}
+      {!immersive && <Footer quiet={quietEnd} journeysEnd={journeysEnd} constellation={constellation} />}
     </div>
     <LittleWonders />
     <Clearance constellation={constellation} />

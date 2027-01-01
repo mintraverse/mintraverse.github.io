@@ -48,11 +48,15 @@ const statItems = [
 <BaseLayout
   title="Sky Archive"
   description="pieces of the sky. clouds, dusk, moonrise. skies collected from wherever i happened to look up."
-  journeysEnd
+  quietEnd
 >
+  <!-- right under the logo, the same place as in rooms 02 and 03 -->
+  <div class="room-top container">
+    <p class="label">// destination 01 · sky archive</p>
+  </div>
+
   <!-- ───────── intro ───────── -->
   <section class="intro container" aria-labelledby="sky-title">
-    <p class="label intro__label">// destination 01 · sky archive</p>
     <h1 id="sky-title" class="intro__title">pieces of the sky.</h1>
     <p class="intro__signature poetic">turning pale into pastel, one sky at a time.</p>
     <p class="intro__desc">clouds, dusk, moonrise.{' '}<br />skies collected from wherever i&nbsp;happened&nbsp;to&nbsp;look&nbsp;up.</p>
@@ -175,7 +179,7 @@ const statItems = [
                   />
                   <span class="tile__meta">
                     <span>{displayId(sky).toLowerCase()}</span>
-                    {sky.captureDate && <span>{formatDate(sky.captureDate)}</span>}
+                    {sky.captureDate && <span>✦ {formatDate(sky.captureDate)}</span>}
                   </span>
                 </button>
               </li>
@@ -232,6 +236,13 @@ const statItems = [
 </script>
 
 <style>
+  .room-top {
+    position: absolute;
+    inset: 0 0 auto 0;
+    padding-top: calc(var(--space-5) + 2.15rem);
+    pointer-events: none;
+  }
+
   /* ───────── intro ───────── */
   .intro {
     position: relative;
@@ -616,6 +627,7 @@ const statItems = [
     display: flex;
     justify-content: space-between;
     padding: var(--space-5) var(--space-3) var(--space-2);
+    white-space: nowrap;
     background: linear-gradient(to top, rgb(9 13 26 / 0.75), transparent);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -709,6 +721,11 @@ const statItems = [
 
     .tile {
       margin-bottom: var(--space-3);
+    }
+
+    /* room for the date alone; the name is in the viewer (an undated sky keeps its name) */
+    .tile__meta span:first-child:not(:only-child) {
+      display: none;
     }
 
     .year {

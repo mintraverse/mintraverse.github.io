@@ -3,60 +3,75 @@ import { site } from '../../data/site';
 import WonderStar from '../cosmos/WonderStar.astro';
 
 interface Props {
-  /** the closing lines of the journey (Origin and Sky Archive) */
+  /** the copyright line alone */
+  quiet?: boolean;
+  /** the closing lines of the journey (Origin) */
   journeysEnd?: boolean;
   /** Origin only: the footer star leads somewhere that is not on the map */
   constellation?: boolean;
 }
 
-const { journeysEnd = false, constellation = false } = Astro.props;
+const { quiet = false, journeysEnd = false, constellation = false } = Astro.props;
 const { email, instagram } = site;
 // build-time year as a fallback; the script below swaps in the visitor's real year
 const buildYear = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
-  {/* on Origin this one leads somewhere that is not on the map */}
-  <WonderStar
-    style="top: 34%; left: 18%;"
-    delay={3.4}
-    opens={constellation ? 'constellation' : undefined}
-    label={constellation ? 'a quiet little star' : undefined}
-  />
-  <div class="container site-footer__inner" data-reveal>
-    <div class="site-footer__line" aria-hidden="true"></div>
-
-    <p class="label site-footer__label">// 03 · transmission</p>
-    {
-      journeysEnd ? (
-        <p class="site-footer__poem site-footer__poem--end poetic">
-          <span>of all the places in the universe,</span>{' '}
-          <span>
-            you found your way <span class="site-footer__keep">here. :)</span>
-          </span>
+{
+  quiet ? (
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <div class="site-footer__line" aria-hidden="true"></div>
+        <p class="site-footer__copy site-footer__copy--first">
+          © <span data-year>{buildYear}</span> mintraverse<span class="cursor" aria-hidden="true">_</span>
         </p>
-      ) : (
-        <>
-          <p class="site-footer__poem poetic">a little universe of my own.</p>
-          <p class="site-footer__made">made with curiosity &amp; care.</p>
-        </>
-      )
-    }
+      </div>
+    </footer>
+  ) : (
+    <footer class="site-footer">
+      {/* on Origin this one leads somewhere that is not on the map */}
+      <WonderStar
+        style="top: 34%; left: 18%;"
+        delay={3.4}
+        opens={constellation ? 'constellation' : undefined}
+        label={constellation ? 'a quiet little star' : undefined}
+      />
+      <div class="container site-footer__inner" data-reveal>
+        <div class="site-footer__line" aria-hidden="true"></div>
 
-    <div class="site-footer__signal">
-      <p class="site-footer__invite">send a signal across the universe.</p>
-      <a class="site-footer__email" href={`mailto:${email}`}>{email}</a>
-    </div>
+        <p class="label site-footer__label">// 03 · transmission</p>
+        {
+          journeysEnd ? (
+            <p class="site-footer__poem site-footer__poem--end poetic">
+              <span>of all the places in the universe,</span>{' '}
+              <span>
+                you found your way <span class="site-footer__keep">here. :)</span>
+              </span>
+            </p>
+          ) : (
+            <>
+              <p class="site-footer__poem poetic">a little universe of my own.</p>
+              <p class="site-footer__made">made with curiosity &amp; care.</p>
+            </>
+          )
+        }
 
-    <a class="site-footer__social" href={instagram} target="_blank" rel="noopener noreferrer">
-      instagram <span aria-hidden="true">↗</span><span class="visually-hidden">(opens in a new tab)</span>
-    </a>
+        <div class="site-footer__signal">
+          <p class="site-footer__invite">send a signal across the universe.</p>
+          <a class="site-footer__email" href={`mailto:${email}`}>{email}</a>
+        </div>
 
-    <p class="site-footer__copy">
-      © <span data-year>{buildYear}</span> mintraverse<span class="cursor" aria-hidden="true">_</span>
-    </p>
-  </div>
-</footer>
+        <a class="site-footer__social" href={instagram} target="_blank" rel="noopener noreferrer">
+          instagram <span aria-hidden="true">↗</span><span class="visually-hidden">(opens in a new tab)</span>
+        </a>
+
+        <p class="site-footer__copy">
+          © <span data-year>{buildYear}</span> mintraverse<span class="cursor" aria-hidden="true">_</span>
+        </p>
+      </div>
+    </footer>
+  )
+}
 
 <script>
   const year = String(new Date().getFullYear());
@@ -186,6 +201,11 @@ const buildYear = new Date().getFullYear();
     font-size: var(--text-xs);
     letter-spacing: var(--tracking-mono);
     color: var(--text-muted);
+  }
+
+  /* alone under the line: where the transmission's label would be */
+  .site-footer__copy--first {
+    margin-top: 0;
   }
 
   .cursor {
