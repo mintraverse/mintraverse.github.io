@@ -6,6 +6,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SkyViewer from '../components/sky/SkyViewer.astro';
 import WonderStar from '../components/cosmos/WonderStar.astro';
+import { clearance } from '../data/clearance';
 import { skies, epochs, usedTags, timeline, stats, formatDate, monthKey, assetUrl, tagLabel, collections, displayId } from '../lib/skies';
 
 const s = stats();
@@ -13,6 +14,8 @@ const tl = timeline();
 const tagList = usedTags();
 const isEmpty = skies.length === 0;
 const cols = collections();
+/** the epoch's card opens the clearance panel first (data/clearance.ts) */
+const asksFirst = (code: string) => clearance.enabled && clearance.gatedEpochs.includes(code);
 
 // slim copy of the data for the client script
 const clientData = skies.map((sky) => ({
@@ -34,7 +37,7 @@ const clientData = skies.map((sky) => ({
 
 const statItems = [
   { label: 'skies archived', value: String(s.total).padStart(2, '0') },
-  { label: 'epochs', value: String(epochs.length).padStart(2, '0') }, // every public epoch, incl. awaiting first light
+  { label: 'epochs', value: String(epochs.length).padStart(2, '0') }, // every public epoch, incl. those in stasis
   { label: 'moods', value: String(s.tags).padStart(2, '0') },
   { label: 'months of sky', value: String(s.months).padStart(2, '0') },
   { label: 'first light', value: s.first ? formatDate(s.first) : '—' },
@@ -44,14 +47,15 @@ const statItems = [
 
 <BaseLayout
   title="Sky Archive"
-  description="pieces of the sky. a collection of skies from ordinary days, quiet moments, and everywhere in between."
+  description="pieces of the sky. clouds, dusk, moonrise. skies collected from wherever i happened to look up."
+  journeysEnd
 >
   <!-- ───────── intro ───────── -->
   <section class="intro container" aria-labelledby="sky-title">
     <p class="label intro__label">// destination 01 · sky archive</p>
     <h1 id="sky-title" class="intro__title">pieces of the sky.</h1>
     <p class="intro__signature poetic">turning pale into pastel, one sky at a time.</p>
-    <p class="intro__desc">a collection of skies from ordinary days, quiet moments, and everywhere in between.</p>
+    <p class="intro__desc">clouds, dusk, moonrise.{' '}<br />skies collected from wherever i&nbsp;happened&nbsp;to&nbsp;look&nbsp;up.</p>
 
     <dl class="stats" aria-label="archive statistics">
       {
@@ -76,12 +80,14 @@ const statItems = [
       <p class="today__phrase poetic">somewhere, sometime, i looked up.</p>
       <p class="today__when label" data-today-when />
     </div>
-    <button type="button" class="today__frame" data-today hidden aria-label="open today's sky">
-      <img data-today-img alt="today's sky" decoding="async" />
-    </button>
-    <noscript>
-      <p class="today__noscript">turn on javascript to see today's sky.</p>
-    </noscript>
+    <div class="today__stage">
+      <button type="button" class="today__frame" data-today hidden aria-label="open today's sky">
+        <img data-today-img alt="today's sky" decoding="async" />
+      </button>
+      <noscript>
+        <p class="today__noscript">turn on javascript to see today's sky.</p>
+      </noscript>
+    </div>
   </section>
 
     </>
@@ -102,13 +108,17 @@ const statItems = [
     <ul class="epochs" role="list">
       {cols.map((c) => (
         <li>
-          <button type="button" class="epoch" data-filter-epoch={c.code} data-label={c.label.toLowerCase()} aria-pressed="false" disabled={c.count === 0}>
+          <button type="button" class="epoch" data-filter-epoch={c.code} data-label={c.label.toLowerCase()} aria-pressed="false" disabled={c.count === 0 && !asksFirst(c.code)} data-clr-epoch={asksFirst(c.code) ? c.code : undefined} data-clr-epoch-title={asksFirst(c.code) ? c.title : undefined}>
             <span class="label epoch__label">// {c.label}</span>
             <span class="epoch__title">{c.title}</span>
             {c.description && <span class="epoch__desc poetic">{c.description}</span>}
             <span class="epoch__foot">
-              <span class={`epoch__status ${c.inOrbit ? 'is-orbit' : ''}`}>{c.inOrbit ? '● in orbit' : '◌ awaiting first light'}</span>
-              <span class="epoch__n">{String(c.count).padStart(2, '0')} {c.count === 1 ? 'sky' : 'skies'}</span>
+              <span class={`epoch__status ${c.inOrbit ? 'is-orbit' : ''}`}>{c.inOrbit ? '● in orbit' : '◌ in stasis'}</span>
+              <span class="epoch__n">
+                {c.count === 0
+                  ? <><span aria-hidden="true">--</span><span class="visually-hidden">no</span> skies</>
+                  : `${String(c.count).padStart(2, '0')} ${c.count === 1 ? 'sky' : 'skies'}`}
+              </span>
             </span>
           </button>
         </li>
@@ -247,7 +257,7 @@ const statItems = [
   }
 
   .intro__desc {
-    max-width: 40ch;
+    max-width: 60ch; /* room for the second line to stay whole */
     color: var(--text-secondary);
     animation: rise-in var(--dur-reveal) 350ms var(--ease-cosmic) both;
   }
@@ -421,9 +431,18 @@ const statItems = [
     margin-top: var(--space-5);
   }
 
+  /* the space never changes size; the whole photo fits inside it, whatever its shape */
+  .today__stage {
+    display: grid;
+    place-items: center;
+    height: 70vh;
+    min-width: 0;
+  }
+
   .today__frame {
     display: block;
-    width: 100%;
+    width: fit-content;
+    max-width: 100%;
     padding: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -436,15 +455,24 @@ const statItems = [
   }
 
   .today__frame img {
-    width: 100%;
-    max-height: 70vh;
-    object-fit: cover;
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(70vh - 2px); /* minus the frame's border */
   }
 
   .today__frame:hover,
   .today__frame:focus-visible {
     border-color: color-mix(in oklab, var(--accent) 45%, transparent);
     box-shadow: 0 18px 60px -28px var(--accent-glow);
+  }
+
+  /* upright phones only: the space hugs the photo, so wide skies leave no empty gap */
+  @media (max-width: 600px) and (orientation: portrait) {
+    .today__stage {
+      height: auto;
+    }
   }
 
   /* ───────── archive ───────── */

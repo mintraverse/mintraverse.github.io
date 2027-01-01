@@ -21,7 +21,7 @@ const config = clearanceClientConfig();
     <dialog class="clr" data-clr data-clr-config={JSON.stringify(config)} aria-labelledby="clr-title">
       <div class="clr__panel" data-clr-panel>
         <div class="clr__top">
-          <span class="clr__system">// navigation system · <span data-clr-sys>001</span></span>
+          <span class="clr__system">// <span data-clr-system>navigation system</span> · <span data-clr-sys>001</span></span>
           {constellation && <span class="clr__uncharted">// uncharted orbit</span>}
           <span class="clr__code" data-clr-code>CLR-01</span>
         </div>
@@ -42,7 +42,7 @@ const config = clearanceClientConfig();
         }
 
         <h2 class="clr__title" id="clr-title" tabindex="-1" data-clr-heading>
-          <span class="clr__dest">destination <span data-clr-num>01</span></span>
+          <span class="clr__dest"><span data-clr-kind>destination</span> <span data-clr-num>01</span></span>
           <span class="clr__room" data-clr-room>sky archive</span>
         </h2>
 
@@ -54,7 +54,7 @@ const config = clearanceClientConfig();
         <div class="clr__request" data-clr-request>
           <div class="clr__request-in">
         <p class="clr__body">
-          your current clearance does not include this destination.
+          your current clearance does not include this <span data-clr-kind>destination</span>.
           <br />
           to request access, contact <span class="clr__keeper">mintra</span>{' '}<span class="clr__keeper-dot" aria-hidden="true">·</span>{' '}<span class="clr__nowrap">the universe keeper.</span>
         </p>
@@ -106,7 +106,7 @@ const config = clearanceClientConfig();
 
         <div class="clr__foot">
           <button type="button" class="clr__back" data-clr-back>
-            <span aria-hidden="true">←</span> return to orbit
+            <span aria-hidden="true">←</span> <span data-clr-back-text>return to orbit</span>
           </button>
           <div class="clr__mr">
             <MoonRabbit size={36} />

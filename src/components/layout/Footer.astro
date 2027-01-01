@@ -3,11 +3,13 @@ import { site } from '../../data/site';
 import WonderStar from '../cosmos/WonderStar.astro';
 
 interface Props {
-  /** Origin only: the closing lines of the whole journey */
+  /** the closing lines of the journey (Origin and Sky Archive) */
   journeysEnd?: boolean;
+  /** Origin only: the footer star leads somewhere that is not on the map */
+  constellation?: boolean;
 }
 
-const { journeysEnd = false } = Astro.props;
+const { journeysEnd = false, constellation = false } = Astro.props;
 const { email, instagram } = site;
 // build-time year as a fallback; the script below swaps in the visitor's real year
 const buildYear = new Date().getFullYear();
@@ -18,8 +20,8 @@ const buildYear = new Date().getFullYear();
   <WonderStar
     style="top: 34%; left: 18%;"
     delay={3.4}
-    opens={journeysEnd ? 'constellation' : undefined}
-    label={journeysEnd ? 'a quiet little star' : undefined}
+    opens={constellation ? 'constellation' : undefined}
+    label={constellation ? 'a quiet little star' : undefined}
   />
   <div class="container site-footer__inner" data-reveal>
     <div class="site-footer__line" aria-hidden="true"></div>

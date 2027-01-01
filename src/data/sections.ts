@@ -46,7 +46,7 @@ export const destinations: Section[] = [
     index: '01',
     title: 'Sky Archive',
     kicker: 'photographs of the sky',
-    description: 'Clouds, dusk, moonrise. Skies collected from wherever I happened to look up.',
+    description: 'Clouds, dusk, moonrise.\nSkies collected from wherever I happened to look up.',
     signature: 'turning pale into pastel, one sky at a time.',
     glyph: 'sky',
     status: 'live',

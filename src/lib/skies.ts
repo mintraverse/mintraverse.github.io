@@ -63,7 +63,7 @@ export const epochLabel = (e: Epoch) => `EPOCH ${e.code.slice(2)}${e.year ? ` ·
 
 /**
  * Collections, from the real data. This page is built from what is on GitHub, so an
- * epoch with at least one sky here is in orbit; an empty one awaits first light.
+ * epoch with at least one sky here is in orbit; an empty one is in stasis.
  */
 export function collections() {
   return epochs.map((e) => {

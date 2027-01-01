@@ -20,7 +20,7 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import ClearanceHold from '../components/clearance/ClearanceHold.astro';
 import Clearance from '../components/clearance/Clearance.astro';
-import { clearance, clearanceRoomFor } from '../data/clearance';
+import { clearanceRoomFor } from '../data/clearance';
 
 interface Props {
   title?: string;
@@ -30,8 +30,10 @@ interface Props {
   immersive?: boolean;
   /** the landing page: a small note for anyone who reads the source */
   sourceNote?: boolean;
-  /** the landing page: the closing lines of the journey in the footer */
+  /** Origin and Sky Archive: the closing lines of the journey in the footer */
   journeysEnd?: boolean;
+  /** Origin only: the footer star opens the private constellation */
+  constellation?: boolean;
 }
 
 const {
@@ -41,6 +43,7 @@ const {
   immersive = false,
   sourceNote = false,
   journeysEnd = false,
+  constellation = false,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · mintraverse_` : 'mintraverse_ · somewhere between logic and wonder.';
@@ -64,7 +67,7 @@ const LANDING_NOTE = `
   — mintra
 -->
 `;
-// on every room page that sits behind the clearance panel
+// on every room page, whether or not it asks for clearance
 const ROOM_NOTE = `
 <!--
   oh, a fellow source code reader. :)
@@ -80,8 +83,7 @@ const ROOM_NOTE = `
   — mintra
 -->
 `;
-const roomGated = !!clrRoom && clearance.enabled && clearance.gatedIds.includes(clrRoom.id);
-const note = sourceNote ? LANDING_NOTE : roomGated ? ROOM_NOTE : null;
+const note = sourceNote ? LANDING_NOTE : clrRoom ? ROOM_NOTE : null;
 const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path}`;
 ---
 
@@ -117,10 +119,10 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
       <main id="main">
         <slot />
       </main>
-      {!immersive && <Footer journeysEnd={journeysEnd} />}
+      {!immersive && <Footer journeysEnd={journeysEnd} constellation={constellation} />}
     </div>
     <LittleWonders />
-    <Clearance constellation={journeysEnd} />
+    <Clearance constellation={constellation} />
 
     <script>
       import { installImageProtection } from '../scripts/image-protection';
