@@ -1,4 +1,18 @@
 {
   "schemaVersion": 1,
-  "wonders": []
+  "wonders": [
+    {
+      "image": "assets/wonders/wonder-0001.webp",
+      "thumbnail": "assets/wonders/thumbs/wonder-0001.webp",
+      "palette": [
+        "#656C96",
+        "#45475E",
+        "#8688A6",
+        "#C18084",
+        "#A9A4B2"
+      ],
+      "room": true,
+      "quietCorner": true
+    }
+  ]
 }
