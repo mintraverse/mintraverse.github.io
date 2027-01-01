@@ -48,5 +48,35 @@
       "label": "daylight"
     }
   ],
-  "skies": []
+  "skies": [
+    {
+      "id": "SKY-0001",
+      "epoch": "EP01",
+      "epochSeq": 1,
+      "image": "assets/skies/sky-0001.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0001.webp",
+      "width": 2000,
+      "height": 1500,
+      "thumbWidth": 480,
+      "thumbHeight": 360,
+      "captureDate": "2027-01-01",
+      "captureTime": "07:04",
+      "tags": [
+        "golden-hour",
+        "sunrise"
+      ],
+      "note": "hello 2027 ♡",
+      "palette": [
+        "#9BAEB4",
+        "#D0C5B8",
+        "#302C27",
+        "#D3AA8C",
+        "#766558"
+      ],
+      "includeInRandomSky": true,
+      "includeInDailySky": true,
+      "includeInQuietCorner": true,
+      "addedAt": "2027-01-01T07:18:33.396Z"
+    }
+  ]
 }
