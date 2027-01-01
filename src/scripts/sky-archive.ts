@@ -220,6 +220,7 @@ export function initSkyArchive() {
     pos = Math.max(0, at);
     render();
     if (!dialog.open) dialog.showModal();
+    dialog.querySelector('.viewer__frame')?.scrollTo(0, 0); // the close button is at the top
   }
 
   const step = (d: number) => {
