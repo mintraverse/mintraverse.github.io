@@ -77,6 +77,35 @@
       "includeInDailySky": true,
       "includeInQuietCorner": true,
       "addedAt": "2027-01-01T07:18:33.396Z"
+    },
+    {
+      "id": "SKY-0002",
+      "epoch": "EP01",
+      "epochSeq": 2,
+      "image": "assets/skies/sky-0002.webp",
+      "thumbnail": "assets/skies/thumbs/sky-0002.webp",
+      "width": 1500,
+      "height": 2000,
+      "thumbWidth": 360,
+      "thumbHeight": 480,
+      "captureDate": "2027-01-01",
+      "captureTime": "07:24",
+      "tags": [
+        "golden-hour",
+        "sunrise"
+      ],
+      "note": "1.1",
+      "palette": [
+        "#8498A1",
+        "#B1B2AD",
+        "#DDCEB7",
+        "#191410",
+        "#6C5745"
+      ],
+      "includeInRandomSky": true,
+      "includeInDailySky": false,
+      "includeInQuietCorner": true,
+      "addedAt": "2027-01-01T08:15:18.331Z"
     }
   ]
 }
