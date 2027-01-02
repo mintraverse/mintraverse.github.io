@@ -45,7 +45,7 @@ export function mountLightTable() {
       let A = 0, B = (j - i - 1) * gap, cap = Infinity;
       for (let k = i; k < j; k++) { A += a(frames[k]); B += b(frames[k]); cap = Math.min(cap, most(frames[k])); }
       const full = (W - B) / A;
-      const last = j === frames.length;
+      const last = j === frames.length && !phone; // on a phone the last one is as wide as the others
       const H = Math.min(full, cap, last ? Math.max(aim, Math.min(full, aim * 1.12)) : aim * 1.75);
       const empty = Math.max(0, 1 - (A * H + B) / W);
       return { H, cost: full < rail * 3 ? 1e6 : Math.log(H / aim) ** 2 * (H < aim ? 1.5 : 1) * (j - i) + (last ? 0 : empty * empty * 6) }; // by the number of frames, so small crowded rows never win by being fewer
@@ -323,6 +323,7 @@ export function mountLightTable() {
 
   /* ───────── walking there: a soft pull that can change its mind, and lets go the moment a hand is on the page ───────── */
   let heading = false, raf = 0, y = 0, speed = 0, goal = 0, pull = 6, mark = 0, mine = -99;
+  let trail: number[] = []; // where we have just put the page: a phone may report it some frames late, and that is no hand
   function halt() { cancelAnimationFrame(raf); heading = false; speed = 0; arriving = false; }
   function go(f: Frame) {
     const v = view(), top = list!.getBoundingClientRect().top + scrollY;
@@ -338,19 +339,21 @@ export function mountLightTable() {
     heading = true;
     mark = performance.now();
     mine = scrollY;
+    trail = [mine];
     raf = requestAnimationFrame(walk);
   }
   function walk(now: number) {
-    if (Math.abs(scrollY - mine) > 2) { halt(); return notice(); } // something else moved the page (the scrollbar, for one)
+    if (scrollY < Math.min(...trail) - 2 || scrollY > Math.max(...trail) + 2) { halt(); return notice(); } // something else moved the page (the scrollbar, for one)
     const dt = Math.min(0.05, Math.max(0, now - mark) / 1000), x = y - goal, c = speed + pull * x, e = Math.exp(-pull * dt);
     mark = now;
     y = goal + (x + c * dt) * e;
     speed = (speed - pull * c * dt) * e;
     const there = Math.abs(y - goal) < 0.5 && Math.abs(speed) < 12;
     scrollTo({ top: there ? goal : y, behavior: 'instant' });
-    mine = scrollY;
+    mine = there ? goal : scrollY;
+    trail = [...trail.slice(-30), y, scrollY];
     if (arriving && spot(path[here], list!.getBoundingClientRect().top, view()).seen >= 0.5) { arriving = false; show(); }
-    if (there) { halt(); anchor = scrollY; tell(); } else raf = requestAnimationFrame(walk);
+    if (there) { halt(); anchor = goal; tell(); } else raf = requestAnimationFrame(walk);
   }
   const letGo = () => { if (heading) { halt(); notice(); } };
   const onPalette = (e: Event) => !!(e.target as Element).closest?.('[data-palette]');
