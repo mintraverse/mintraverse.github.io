@@ -1,0 +1,13 @@
+---
+/**
+ * destination 05 · light & grain
+ * Everything on the table comes from Mission Control (see lib/light-and-grain.ts).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LightTable from '../components/light-and-grain/LightTable.astro';
+import { roomData } from '../lib/light-and-grain';
+---
+
+<BaseLayout title="Light & Grain" description="life on film. places i've been, light i've kept, and the rest i left to the film." quietEnd>
+  <LightTable {...roomData()} />
+</BaseLayout>

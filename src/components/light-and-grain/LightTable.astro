@@ -1,0 +1,92 @@
+---
+/**
+ * destination 05 · light & grain: the light table. Every photograph whole and still; light is the only thing that moves.
+ * Used by the room (src/pages/light-and-grain.astro) and by the prototype page (`astro dev` only).
+ */
+import type { LightTableData } from '../../lib/light-and-grain';
+
+type Props = LightTableData;
+const { palette, frames } = Astro.props;
+const two = (n: number) => String(n).padStart(2, '0');
+const paint = (tones: Record<string, string>) => Object.entries(tones).map(([k, v]) => `--${k}:${v}`).join(';');
+const isEmpty = frames.length === 0;
+---
+
+<div class="lg" data-lg>
+  <!-- a little warm light that finds its way in, behind everything -->
+  <div class="leak" data-leak aria-hidden="true"></div>
+
+  <div class="room-top container">
+    <p class="label">// destination 05 · <span class="room-top__name">light &amp; grain</span></p>
+  </div>
+
+  <section class="intro container" aria-labelledby="lg-title">
+    <p class="intro__eyebrow">an experiment in letting go.</p>
+    <h1 id="lg-title" class="intro__title">light &amp; grain.</h1>
+    <p class="intro__line poetic">a perfectionist off duty.</p>
+    <span class="intro__rule" aria-hidden="true"></span>
+  </section>
+
+  {
+    isEmpty ? (
+      <section class="empty container" aria-label="empty light table">
+        <p class="label">// the light table</p>
+        <p class="empty__text poetic">the first roll is still in the camera.</p>
+      </section>
+    ) : (
+      <>
+        {/* the same colours twice: under the title, leaving with it; and a quiet copy that fades in beside the photographs */}
+        {['head', 'float'].map((where) => (
+          <div class={`palette palette--${where}`} data-palette={where} data-on={where === 'head' ? '' : undefined} role="group" aria-label="follow a colour" style={`--n:${palette.length}`}>
+            {where === 'head' && <p class="palette__words label" aria-hidden="true">follow a colour.</p>}
+            <div class="palette__dots">
+              {palette.map((c, i) => (
+                <button type="button" class="dot" data-dot={i} data-key={`dot-${i}`} aria-pressed="false" aria-label={c.name} title={c.name} style={paint(c.tones)}>
+                  <span class="dot__ink" />
+                </button>
+              ))}
+            </div>
+            {/* only while a colour is followed */}
+            <div class="nav" data-nav role="group" aria-label="photographs with this colour" inert>
+              <button type="button" data-step="-1" data-key="up" aria-label="previous matching photograph"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M4 7.2 8 3.2l4 4" /></svg></button>
+              <span class="nav__at" data-at></span>
+              <button type="button" data-step="1" data-key="down" aria-label="next matching photograph"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9.5M4 8.8l4 4 4-4" /></svg></button>
+              <button type="button" data-clear data-key="clear" aria-label="clear the colour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg></button>
+            </div>
+          </div>
+        ))}
+        <p class="visually-hidden" data-say aria-live="polite"></p>
+
+        <section class="table" aria-labelledby="table-title" data-protect-images>
+          <div class="table__head">
+            <h2 id="table-title" class="label">// the light table</h2>
+            <p class="label table__count" data-count aria-live="polite">{frames.length} {frames.length === 1 ? 'frame' : 'frames'}</p>
+          </div>
+          <ul class="frames" role="list" data-frames>
+            {frames.map((f, i) => (
+              <li class:list={['frame', f.own && 'frame--own']} data-frame data-w={f.width} data-h={f.height} data-match={f.match.join(' ')}>
+                <svg class="frame__film" aria-hidden="true" data-film />
+                <div class="frame__pic">
+                  <img src={f.src} width={f.width} height={f.height} alt={`${two(i + 1)}. ${f.alt}`} loading={i < 16 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+                </div>
+                <span class="frame__no" aria-hidden="true">{two(i + 1)}</span>
+                <span class="frame__colours" aria-hidden="true">
+                  {f.colours.map((c) => <i style={paint(c)} />)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </>
+    )
+  }
+</div>
+
+<script>
+  import { mountLightTable } from './room';
+  mountLightTable();
+</script>
+
+<style>
+  @import './room.css';
+</style>

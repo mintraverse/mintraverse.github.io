@@ -1,4 +1,4 @@
-/* PROTOTYPE · light & grain. Scoped by page.astro; what the script draws is reached with :global() */
+/* destination 05 · light & grain. Scoped by LightTable.astro; what the script draws is reached with :global() */
 .lg { position: relative; --edge: 600ms; }
 .lg[data-following] { --edge: 230ms; } /* led by the arrows: it has to answer at once */
 
@@ -154,12 +154,3 @@
   /* room for it under the title, always the same */
   .table__head { margin-block: 2.75rem calc(var(--space-3) + 1.65 * var(--text-xs)); }
 }
-
-/* ───────── dev only ───────── */
-.dev { max-height: calc(100vh - 24px); overflow: auto; position: fixed; left: 12px; bottom: 12px; z-index: 40; width: max-content; max-width: min(17rem, calc(100vw - 24px)); padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: rgb(12 17 32 / 0.94); font: 11px/1.5 var(--font-mono); color: var(--text-secondary); }
-.dev summary { cursor: pointer; color: var(--text-muted); }
-.dev fieldset { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; padding: 0; border: 0; }
-.dev legend { margin-bottom: 3px; color: var(--text-muted); }
-.dev button, .dev a { padding: 3px 8px; border: 1px solid var(--border-strong); border-radius: 6px; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
-.dev [aria-pressed='true'], .dev [aria-current] { border-color: var(--accent); color: var(--accent); }
-.dev p { margin-top: 8px; color: var(--text-muted); }

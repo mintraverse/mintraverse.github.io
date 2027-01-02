@@ -1,5 +1,5 @@
 /**
- * PROTOTYPE · light & grain: lays the film on the table, lights it, and follows a colour.
+ * destination 05 · light & grain: lays the film on the table, lights it, and follows a colour.
  * Photographs never move. Layout is worked out once per width; after that only light changes.
  */
 interface Frame { el: HTMLElement; ratio: number; h: number; own: boolean; small: boolean; match: Set<number>; film: SVGElement; no: string; x: number; y: number; w: number; H: number }
@@ -21,7 +21,9 @@ export function mountLightTable() {
     const w = Number(el.dataset.w), h = Number(el.dataset.h);
     return { el, ratio: w / h, h, own: el.classList.contains('frame--own'), small: Math.max(w, h) <= 640, match: new Set((el.dataset.match || '').split(' ').filter(Boolean).map(Number)), film: el.querySelector<SVGElement>('[data-film]')!, no: String(i + 1).padStart(2, '0'), x: 0, y: 0, w: 0, H: 0 };
   });
-  const now = Object.fromEntries(Object.entries(CHOICES).map(([k, v]) => [k, (v as readonly string[]).includes(recall(k) ?? '') ? recall(k)! : v[0]])) as Record<Key, string>;
+  // the switches exist on the prototype page only (`astro dev`); the room itself always has what was chosen
+  const dev = import.meta.env.DEV ? document.querySelector<HTMLDetailsElement>('[data-dev]') : null;
+  const now = Object.fromEntries(Object.entries(CHOICES).map(([k, v]) => [k, import.meta.env.DEV && dev && (v as readonly string[]).includes(recall(k) ?? '') ? recall(k)! : v[0]])) as Record<Key, string>;
 
   /* ───────── the table: rows of one height, every photograph whole ───────── */
   const MOUNT = 0.13;
@@ -453,32 +455,33 @@ export function mountLightTable() {
   calm.addEventListener('change', () => { finish(); later(); });
 
   /* ───────── dev only ───────── */
-  const dev = document.querySelector<HTMLDetailsElement>('[data-dev]')!;
-  if (recall('panel') === 'shut' || (narrow.matches && recall('panel') !== 'open')) dev.open = false;
-  dev.addEventListener('toggle', () => keep('panel', dev.open ? 'open' : 'shut'));
-  const marks = () => dev.querySelectorAll<HTMLButtonElement>('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(now[b.dataset.set as Key] === b.dataset.value)));
-  function set(key: Key, value: string) {
-    now[key] = value; keep(key, value);
-    const at = list?.getBoundingClientRect().top ?? 0;
-    root.dataset[key] = value;
-    if (key === 'fade') manner();
-    else if (key === 'label' || key === 'rule') {
-      // the words above change height; whoever is at the photographs stays where they are
-      const moved = (list?.getBoundingClientRect().top ?? 0) - at;
-      if (beside && moved) { halt(); mine = Math.round(scrollY + moved); scrollTo({ top: mine, behavior: 'instant' }); }
-      watch();
-    } else if (key !== 'tone') layout(); // a tone is only paint
+  if (import.meta.env.DEV && dev) {
+    if (recall('panel') === 'shut' || (narrow.matches && recall('panel') !== 'open')) dev.open = false;
+    dev.addEventListener('toggle', () => keep('panel', dev.open ? 'open' : 'shut'));
+    const marks = () => dev.querySelectorAll<HTMLButtonElement>('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(now[b.dataset.set as Key] === b.dataset.value)));
+    function set(key: Key, value: string) {
+      now[key] = value; keep(key, value);
+      const at = list?.getBoundingClientRect().top ?? 0;
+      root.dataset[key] = value;
+      if (key === 'fade') manner();
+      else if (key === 'label' || key === 'rule') {
+        // the words above change height; whoever is at the photographs stays where they are
+        const moved = (list?.getBoundingClientRect().top ?? 0) - at;
+        if (beside && moved) { halt(); mine = Math.round(scrollY + moved); scrollTo({ top: mine, behavior: 'instant' }); }
+        watch();
+      } else if (key !== 'tone') layout(); // a tone is only paint
+      marks();
+    }
+    dev.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest('button');
+      if (!b) return;
+      if (b.dataset.set) set(b.dataset.set as Key, b.dataset.value!);
+      if ('open' in b.dataset) { if (chosen >= 0) follow(chosen); open(); }
+      if ('leakNow' in b.dataset) shine();
+    });
     marks();
   }
-  dev.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest('button');
-    if (!b) return;
-    if (b.dataset.set) set(b.dataset.set as Key, b.dataset.value!);
-    if ('open' in b.dataset) { if (chosen >= 0) follow(chosen); open(); }
-    if ('leakNow' in b.dataset) shine();
-  });
   Object.assign(root.dataset, now);
-  marks();
   manner();
   root.dataset.ready = '';
   open();

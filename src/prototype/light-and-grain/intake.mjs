@@ -20,6 +20,8 @@ const KINDS = /\.(jpe?g|png|webp|avif|tiff?|hei[cf])$/i;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOM = path.resolve(HERE, '../../../../../lightandgrain');
 export const COPIES = path.join(ROOM, '.preview');
+/** mission control's TEST library (the real one is the room itself: /light-and-grain/) */
+export const LIBRARY = path.resolve(ROOM, '../vault-test-light-and-grain/light-and-grain');
 
 async function readable(file) {
   const bytes = await fs.readFile(file);
@@ -155,9 +157,15 @@ export const SETS = {
   few: 'four frames',
   one: 'one frame',
   empty: 'no frames yet',
+  library: 'what is saved in mission control (test library)',
 };
 
 export async function lightTable(set = 'all') {
+  if (set === 'library') {
+    const table = JSON.parse(await fs.readFile(path.join(LIBRARY, 'table.json'), 'utf8').catch(() => '{"palette":[],"frames":[]}'));
+    const tones = (c) => ({ original: c, muted: c, pastel: c, mintraverse: c }); // only the chosen tone is exported
+    return { palette: table.palette.map((c) => ({ name: c.name, tones: tones(c.colour) })), frames: table.frames.map((f) => ({ ...f, src: `/_film/${path.basename(f.image)}`, colours: f.colours.map(tones) })) };
+  }
   let photos = set === 'empty' ? [] : await folder('img-test');
   if (set === 'some') photos = await some(photos, 24);
   if (set === 'few') photos = await some(photos, 4);

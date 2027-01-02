@@ -4,7 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { COPIES } from './intake.mjs';
+import { COPIES, LIBRARY } from './intake.mjs';
 
 export default function lightTablePrototype() {
   return {
@@ -16,8 +16,8 @@ export default function lightTablePrototype() {
       'astro:server:setup': ({ server }) => {
         server.middlewares.use('/_film', (req, res) => {
           const name = (req.url ?? '').split('?')[0].slice(1);
-          const file = path.join(COPIES, name);
-          if (!/^[0-9a-f]{12}\.webp$/.test(name) || !fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
+          const file = [COPIES, path.join(LIBRARY, 'photos')].map((dir) => path.join(dir, name)).find((f) => fs.existsSync(f));
+          if (!/^[0-9a-f]{12}\.webp$/.test(name) || !file) { res.statusCode = 404; return res.end(); }
           res.setHeader('content-type', 'image/webp');
           res.setHeader('cache-control', 'max-age=3600');
           fs.createReadStream(file).pipe(res);
