@@ -106,35 +106,6 @@
       "includeInDailySky": false,
       "includeInQuietCorner": true,
       "addedAt": "2027-01-01T08:15:18.331Z"
-    },
-    {
-      "id": "SKY-0003",
-      "epoch": "EP01",
-      "epochSeq": 3,
-      "image": "assets/skies/sky-0003.webp",
-      "thumbnail": "assets/skies/thumbs/sky-0003.webp",
-      "width": 2000,
-      "height": 1333,
-      "thumbWidth": 480,
-      "thumbHeight": 320,
-      "captureDate": "2027-01-02",
-      "captureTime": "18:09",
-      "tags": [
-        "sunset",
-        "clouds"
-      ],
-      "note": "sorting hat",
-      "palette": [
-        "#949594",
-        "#787C80",
-        "#0D0D0B",
-        "#B3AEA7",
-        "#57595B"
-      ],
-      "includeInRandomSky": true,
-      "includeInDailySky": true,
-      "includeInQuietCorner": false,
-      "addedAt": "2027-01-02T19:55:27.565Z"
     }
   ]
 }
