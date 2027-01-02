@@ -13,7 +13,7 @@ import { site } from './site';
 
 export const clearance = {
   enabled: true,
-  gatedIds: ['02', '03', '04', '05', '06'], // 01, the Sky Archive, is open to everyone
+  gatedIds: ['02', '03', '04', '06'], // 01, the Sky Archive, and 05, Light & Grain, are open to everyone
   /** Sky Archive epochs whose card is a door that never opens; remove one to let its card filter the gallery */
   gatedEpochs: ['EP00'],
   /** sessionStorage key: the IDs cleared in this tab only */

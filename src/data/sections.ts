@@ -93,7 +93,7 @@ export const destinations: Section[] = [
     description: "Places I've been, light I've kept,\nand the rest I left to the film.",
     signature: 'a perfectionist off duty.',
     glyph: 'film-camera',
-    status: 'coming-soon',
+    status: 'live',
   },
   {
     slug: 'quiet-corner',
