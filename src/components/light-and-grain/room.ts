@@ -1,5 +1,5 @@
 /**
- * destination 05 · light & grain: lays the film on the table, lights it, and follows a colour.
+ * destination 02 · light & grain: lays the film on the table, lights it, and follows a colour.
  * Photographs never move. Layout is worked out once per width; after that only light changes.
  */
 interface Frame { el: HTMLElement; ratio: number; h: number; own: boolean; small: boolean; match: Set<number>; film: SVGElement; no: string; x: number; y: number; w: number; H: number }

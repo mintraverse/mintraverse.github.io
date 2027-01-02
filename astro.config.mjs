@@ -9,7 +9,7 @@ export default defineConfig({
   site: 'https://mintraverse.space',
   base: '/',
   trailingSlash: 'ignore',
-  integrations: [lightTablePrototype(), lightAndGrainPreview()], // room 05: its prototype and its saved photographs, `astro dev` only, never in a build
+  integrations: [lightTablePrototype(), lightAndGrainPreview()], // light & grain: its prototype and its saved photographs, `astro dev` only, never in a build
   build: {
     inlineStylesheets: 'auto',
   },

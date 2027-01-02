@@ -4,29 +4,29 @@
  * - enabled: false        → every room opens freely (one switch for the whole universe)
  * - gatedIds: [...]        → remove an ID to open just that room
  *
- * IDs are the creative blueprint's fixed room numbers, not card positions: reordering the
- * destination deck never moves a gate. This is a playful door, not security: everything in
- * the static build is still public.
+ * IDs are the destination numbers on the cards (data/sections.ts). If the destinations are ever
+ * renumbered again, change ROOMS, gatedIds and sessionKey together. This is a playful door, not
+ * security: everything in the static build is still public.
  */
 import { destinations } from './sections';
 import { site } from './site';
 
 export const clearance = {
   enabled: true,
-  gatedIds: ['02', '03', '04', '06'], // 01, the Sky Archive, and 05, Light & Grain, are open to everyone
+  gatedIds: ['03', '04', '05', '06'], // 01, the Sky Archive, and 02, Light & Grain, are open to everyone
   /** Sky Archive epochs whose card is a door that never opens; remove one to let its card filter the gallery */
   gatedEpochs: ['EP00'],
-  /** sessionStorage key: the IDs cleared in this tab only */
-  sessionKey: 'mintraverse.clearance.v1',
+  /** sessionStorage key: the IDs cleared in this tab only (v2: the rooms were renumbered, 2027-01-02) */
+  sessionKey: 'mintraverse.clearance.v2',
 };
 
 /** fixed room ID → the destination's real slug (from data/sections.ts) */
 const ROOMS = {
   '01': 'sky-archive',
-  '02': 'little-wonders',
+  '02': 'light-and-grain',
   '03': 'soundwaves',
-  '04': 'the-observatory',
-  '05': 'light-and-grain',
+  '04': 'little-wonders',
+  '05': 'the-observatory',
   '06': 'quiet-corner',
 } as const;
 

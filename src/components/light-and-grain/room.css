@@ -1,4 +1,4 @@
-/* destination 05 · light & grain. Scoped by LightTable.astro; what the script draws is reached with :global() */
+/* destination 02 · light & grain. Scoped by LightTable.astro; what the script draws is reached with :global() */
 .lg { position: relative; --edge: 600ms; }
 .lg[data-following] { --edge: 230ms; } /* led by the arrows: it has to answer at once */
 
