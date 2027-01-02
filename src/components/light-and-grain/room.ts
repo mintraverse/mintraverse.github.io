@@ -269,11 +269,11 @@ export function mountLightTable() {
     show();
     const n = path.length, wide = Math.max(2, String(n).length), pad = (x: number) => String(x).padStart(wide, '0');
     for (const nav of navs) {
-      nav.inert = !n;
-      if (!n) continue;
-      nav.querySelector('[data-at]')!.textContent = `${pad(here + 1)} / ${pad(n)}`;
+      nav.inert = chosen < 0;
+      if (chosen < 0) continue; // the number stays as it was while it fades
+      nav.querySelector('[data-at]')!.textContent = `${pad(n && here + 1)} / ${pad(n)}`;
       for (const b of nav.querySelectorAll<HTMLButtonElement>('[data-step]')) {
-        b.toggleAttribute('data-gone', n === 1 && !past());
+        b.toggleAttribute('data-gone', !n || (n === 1 && !past()));
         // not `disabled`: at the last one the keyboard would lose its place
         b.setAttribute('aria-disabled', String(!path[toward(Number(b.dataset.step))]));
       }
